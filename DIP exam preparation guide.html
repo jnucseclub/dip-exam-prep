@@ -1,0 +1,2258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DIP exam preparation guide</title>
+<meta name="claude:search" content="An interactive exam preparation dashboard for a Digital Image Processing course (Gonzalez and Woods, chapters 1 to 10). It maps past exam questions to syllabus chapters and topics, charts how often each topic was asked, sorts the numerical problem types with worked examples, and ranks topics by priority. Readers tick chapter checklists, mark past questions as solved and follow a study roadmap with a progress tracker and a revision sheet. Black and white with a mint accent, like a study planner or revision tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#000000);--ink:light-dark(#0b0b0b,#f1f1f1);--muted:light-dark(#555555,#a6a6a6);
+--line:light-dark(#e2e2e2,#2a2a2a);--panel:light-dark(#f5f5f5,#0f0f0f);
+--field:light-dark(#b8f5d0,#000000);--fieldink:light-dark(#052a16,#b8f5d0);--mint:#b8f5d0;--mintdeep:light-dark(#0a7a45,#b8f5d0);
+--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);
+--vh:light-dark(#0f4a96,#cce3fd);--h:light-dark(#2370cd,#84b9f3);--m:light-dark(#519ced,#338ced);--l:light-dark(#9dc8f7,#1757ac);
+--h0:light-dark(#f1f6fd,#0b1422)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,50px);font-weight:700}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:700;margin-bottom:10px}
+h3{font-size:19px;font-weight:700;margin-bottom:6px;line-height:1.2}
+p{margin:0 0 10px}
+a{color:inherit}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);min-height:min(78vh,720px)}
+.hero .left{background:var(--field);color:var(--fieldink);display:flex;flex-direction:column;justify-content:space-between;gap:28px}
+.hero .right{display:flex;flex-direction:column;justify-content:center;gap:14px}
+:root[data-theme=dark] .hero .left{border-right:1px solid #1f3d2c}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hero .left{border-right:1px solid #1f3d2c}}
+.big{font-size:clamp(64px,10vw,128px);font-weight:700;letter-spacing:-.02em}
+.kicker{font-size:15px;font-weight:600}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:14px 18px}
+.figs div{border-top:1px solid currentColor;padding-top:8px}
+.figs b{display:block;font-family:"Space Grotesk",sans-serif;font-size:28px;line-height:1.1}
+.figs span{font-size:14px}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr);min-height:0}}
+/* nav */
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;max-width:1240px;margin:0 auto;padding:6px max(5vw,16px)}
+nav a{flex:none;text-decoration:none;padding:10px 14px;border-radius:999px;font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center}
+nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--mintdeep);outline-offset:2px}
+section[data-view]{display:none}section[data-view].on{display:block}
+/* charts */
+.bars{display:grid;gap:7px}
+.bar{display:grid;grid-template-columns:minmax(90px,170px) minmax(0,1fr) 56px;align-items:center;gap:10px;font-size:14px}
+.bar .lab{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track{display:flex;height:22px;gap:2px}
+.seg{height:100%;border-radius:0}
+.seg:first-child{border-radius:4px 0 0 4px}.seg:last-child{border-radius:0 4px 4px 0}.seg:only-child{border-radius:4px}
+.seg.t{background:var(--s1)}.seg.mm{background:var(--s2)}.seg.one{background:var(--s1)}
+.bar .val{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin:6px 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:clamp(20px,3vw,40px)}
+.card{border:1px solid var(--line);border-radius:14px;padding:18px}
+.heat{border-collapse:separate;border-spacing:2px;font-size:13px}
+.heat th{font-weight:600;padding:4px 6px;text-align:center;white-space:nowrap}
+.heat th.row{text-align:left}
+.heat td{width:40px;height:32px;text-align:center;border-radius:4px;font-variant-numeric:tabular-nums}
+.heat td.q0{border:1px solid var(--line)}
+.q1{background:light-dark(#cce3fd,#0b2a52)}.q2{background:light-dark(#9dc8f7,#123d73)}.q3{background:light-dark(#6aabf1,#1757ac)}.q4{background:light-dark(#338ced,#2370cd)}
+.q5{background:light-dark(#2370cd,#519ced);color:light-dark(#fff,#000)}.q6{background:light-dark(#1757ac,#84b9f3);color:light-dark(#fff,#000)}.q7{background:light-dark(#0e3d7e,#cce3fd);color:light-dark(#fff,#000)}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:8px;font-size:13px;max-width:280px;z-index:20;display:none}
+/* tables */
+table{border-collapse:collapse;width:100%}
+.tbl th,.tbl td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;font-size:15px}
+.tbl th{background:var(--panel);font-weight:600}
+.tbl td.c,.tbl th.c{text-align:center}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}.tbl td.c{text-align:start}}
+/* badges */
+.tier{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:2px 10px;white-space:nowrap}
+.tier::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+.VH{--c:var(--vh)}.H{--c:var(--h)}.M{--c:var(--m)}.L{--c:var(--l)}
+.pill{display:inline-block;font-size:13px;border-radius:999px;padding:1px 9px;background:var(--panel);border:1px solid var(--line);white-space:nowrap}
+.pill.math{border-color:var(--s2)}.pill.th{border-color:var(--s1)}
+/* controls */
+button,select,input[type=search]{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 12px}
+button{cursor:pointer;font-weight:600}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+label.ck{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:8px 0;cursor:pointer}
+label.ck input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:#0a7a45}
+label.ck.done span{text-decoration:line-through;color:var(--muted)}
+.chk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 24px}
+/* chapter view */
+.topic{border-top:1px solid var(--line);padding:18px 0}
+.topic ul{margin:8px 0;padding-left:20px}
+.topic li{margin:3px 0}
+.formula{font-family:"Space Grotesk",sans-serif;background:var(--panel);border-radius:8px;padding:6px 10px;display:inline-block;margin:3px 4px 3px 0;font-size:15px}
+.pq{font-size:14px;margin:6px 0 0}
+.pq li{list-style:none;margin-left:-20px}
+.meter{height:10px;background:var(--panel);border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.meter i{display:block;height:100%;background:var(--mintdeep);border-radius:6px}
+.prog{display:grid;grid-template-columns:minmax(110px,180px) minmax(0,1fr) 48px;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.mcard{border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:6px}
+.mcard dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.mcard dt{font-weight:600;font-size:14px;color:var(--muted)}
+.mcard dd{margin:0}
+.mcard ol{margin:0;padding-left:20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px}
+.note{font-size:14px;color:var(--muted)}
+.mintbox{background:var(--field);color:var(--fieldink);border-radius:14px;padding:18px}
+:root[data-theme=dark] .mintbox{border:1px solid #1f3d2c}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .mintbox{border:1px solid #1f3d2c}}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+footer{border-top:1px solid var(--line)}
+#dep{width:100%;display:block}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="hero">
+ <div class="left band">
+  <div>
+   <p class="kicker">CSE-4103 Digital Image Processing · exam preparation guide</p>
+   <h1>Chapters 2 and 3 hold more than half of all past questions</h1>
+  </div>
+  <div>
+   <div class="big num" id="heroNum">56%</div>
+   <p id="heroLine">85 of the 151 question parts in the nine past papers come from Digital Image Fundamentals and Intensity Transformations &amp; Spatial Filtering.</p>
+  </div>
+  <div class="figs" id="figs"></div>
+ </div>
+ <div class="right band">
+  <h2 style="font-size:24px">Past question parts per chapter</h2>
+  <div class="legend"><span><i style="background:var(--s1)"></i>Theory</span><span><i style="background:var(--s2)"></i>Math</span></div>
+  <div class="bars" id="heroBars"></div>
+  <p class="note">Actual counts from 9 papers (5 mids, 4 finals, 2014 to 2024). Prepared by Ahsanul Hoque Abir.</p>
+ </div>
+</header>
+<nav aria-label="Sections"><div class="scroll" id="nav">
+ <a href="#overview">Overview</a><a href="#chapters">Chapters</a><a href="#math">Math</a><a href="#priority">Priorities</a><a href="#bank">Question bank</a><a href="#roadmap">Roadmap</a><a href="#revision">Revision</a>
+</div></nav>
+<main>
+<section data-view="overview" class="band"><div class="wrap">
+ <div class="grid2">
+  <div>
+   <h2>Theory still outweighs math two to one</h2>
+   <p class="muted">103 parts are theory and 48 are math. Math concentrates in Chapters 2 and 3, so most of your practice time belongs there.</p>
+   <div class="legend"><span><i style="background:var(--s1)"></i>Theory share</span><span><i style="background:var(--s2)"></i>Math share</span></div>
+   <div class="bars" id="tmBars"></div>
+  </div>
+  <div>
+   <h2>The most asked topics</h2>
+   <p class="muted">Primary topic of each part, actual counts. Pattern recognition parts are off the current syllabus.</p>
+   <div class="bars" id="topBars"></div>
+  </div>
+ </div>
+ <div style="margin-top:40px">
+  <h2>Where each paper put its questions</h2>
+  <p class="muted">Parts per chapter in each paper. Every paper since 2022 asks Chapters 1, 2 and 3; frequency, morphology and transforms come and go.</p>
+  <div class="scroll"><table class="heat" id="heat"></table></div>
+ </div>
+ <div class="grid2" style="margin-top:40px">
+  <div>
+   <h2>Study in this order</h2>
+   <p class="muted">Arrows show what each chapter builds on. The number is the learning step; the colour is the estimated priority.</p>
+   <svg id="dep" role="img" aria-label="Chapter dependency diagram"></svg>
+   <div class="legend" id="tierLegend"></div>
+  </div>
+  <div>
+   <h2>Questions that keep coming back</h2>
+   <p class="muted">Same question type asked in two or more parts, actual counts.</p>
+   <div class="bars" id="repBars"></div>
+  </div>
+ </div>
+</div></section>
+
+<section data-view="chapters" class="band"><div class="wrap">
+ <h2>Chapter by chapter</h2>
+ <p class="muted">Chapters are listed in the recommended learning order. Tick topics as you finish them; ticks count towards your progress.</p>
+ <div class="row" id="chPick" style="margin:14px 0 6px"></div>
+ <div id="chBody"></div>
+</div></section>
+
+<section data-view="math" class="band"><div class="wrap">
+ <h2>48 math parts fall into 15 problem types</h2>
+ <p class="muted">Every worked answer below was recalculated. Practise the very high types until you can do them without notes.</p>
+ <div class="grid2">
+  <div class="bars" id="mathBars"></div>
+  <div class="mintbox">
+   <h3>Practise first</h3>
+   <p class="small">Histogram equalization, derivatives and Laplacian strips, paths and adjacency, storage bits and retinal size together make 25 of the 48 math parts. Each repeats almost word for word.</p>
+   <h3 style="margin-top:12px">Syllabus math never asked yet</h3>
+   <ul class="small" id="mathNew" style="margin:0;padding-left:18px"></ul>
+  </div>
+ </div>
+ <div class="cards" id="mathCards" style="margin-top:28px"></div>
+ <h2 style="margin-top:40px">Corrections to the solution manual</h2>
+ <p class="muted">Fixes found while checking every numerical. All other answers matched a full recalculation.</p>
+ <table class="tbl stack" id="corr"><thead><tr><th>Where</th><th>Manual says</th><th>Correct version</th><th>Kind</th></tr></thead><tbody></tbody></table>
+</div></section>
+
+<section data-view="priority" class="band"><div class="wrap">
+ <h2>Priorities: real frequency next to estimated importance</h2>
+ <p class="muted">"Past parts", "Marks" and "Papers" are counted from the nine papers. The tier is my estimate from those counts, how recent the questions are, whether a topic carries numericals, and what the syllabus lists. Use the tier to plan, not as a prediction.</p>
+ <div class="figs" id="tierFigs" style="margin:14px 0 20px"></div>
+ <div class="grid2">
+  <div class="mintbox"><h3>Must prepare</h3><ul class="small" id="mustList" style="margin:0;padding-left:18px"></ul></div>
+  <div class="card"><h3>Do not skip, even with no past question</h3><ul class="small" id="skipList" style="margin:0;padding-left:18px"></ul></div>
+ </div>
+ <div class="row" style="margin:24px 0 10px">
+  <label for="prSort" class="small">Sort by</label>
+  <select id="prSort"><option value="ch">Learning order</option><option value="n">Past parts</option><option value="tier">Tier</option></select>
+  <label for="prTier" class="small">Tier</label>
+  <select id="prTier"><option value="">All</option><option value="VH">Very high</option><option value="H">High</option><option value="M">Medium</option><option value="L">Low</option></select>
+ </div>
+ <table class="tbl stack" id="prTable"><thead><tr><th>Topic</th><th>Chapter</th><th class="c">Past parts</th><th class="c">Marks</th><th class="c">Papers</th><th>Estimated tier</th><th>Why</th></tr></thead><tbody></tbody></table>
+</div></section>
+
+<section data-view="bank" class="band"><div class="wrap">
+ <h2>Past question bank</h2>
+ <p class="muted">All 151 lettered parts. Filter by chapter, topic, type or paper, and tick the ones you have solved.</p>
+ <div class="row" style="margin:12px 0">
+  <select id="fCh" aria-label="Chapter"></select>
+  <select id="fTp" aria-label="Topic"></select>
+  <select id="fTy" aria-label="Type"><option value="">Theory and math</option><option value="T">Theory</option><option value="M">Math</option></select>
+  <select id="fPa" aria-label="Paper"></select>
+  <label class="ck" style="padding:0"><input type="checkbox" id="fRep"><span>Repeated only</span></label>
+  <label class="ck" style="padding:0"><input type="checkbox" id="fOpen"><span>Unsolved only</span></label>
+  <input type="search" id="fQ" placeholder="Search questions" aria-label="Search questions">
+ </div>
+ <p class="small muted" id="bankCount"></p>
+ <table class="tbl stack" id="bank"><thead><tr><th>Paper</th><th>Q</th><th class="c">Marks</th><th>Question</th><th>Syllabus topic</th><th>Type</th><th>Solved</th></tr></thead><tbody></tbody></table>
+ <h2 style="margin-top:40px">Repeated and similar questions</h2>
+ <p class="muted">Grouped by question type. Each group links to its syllabus topic.</p>
+ <div class="cards" id="repGroups"></div>
+</div></section>
+
+<section data-view="roadmap" class="band"><div class="wrap">
+ <h2>Study roadmap</h2>
+ <p class="muted">Seven phases in dependency order: learn, drill the math, solve the past parts, then revise. Tick each step as you finish it.</p>
+ <div class="prog"><span>Overall</span><div class="meter"><i id="rmAll" style="width:0"></i></div><b id="rmAllN">0%</b></div>
+ <div class="cards" id="phases" style="margin-top:18px"></div>
+</div></section>
+
+<section data-view="revision" class="band"><div class="wrap">
+ <h2 id="revTitle">Final revision</h2>
+ <p class="muted" id="saveNote">Your ticks are saved in this browser.</p>
+ <div class="grid2">
+  <div>
+   <h3>Progress by chapter</h3>
+   <div id="chProg"></div>
+   <h3 style="margin-top:20px">Next best use of your time</h3>
+   <ol id="weak" class="small" style="padding-left:20px"></ol>
+  </div>
+  <div class="mintbox">
+   <h3>Exam-day sheet</h3>
+   <ul class="small" style="margin:0;padding-left:18px">
+    <li>Retinal height h = 17·H/D mm; storage b = M·N·k.</li>
+    <li>D4 = |x−s|+|y−t|, D8 = max(|x−s|,|y−t|); check m-links for a shared 4-neighbour in V.</li>
+    <li>Equalization s_k = (L−1)·cumulative p; merge equal outputs.</li>
+    <li>f′ = f(x+1)−f(x), f″ = f(x+1)+f(x−1)−2f(x); g = f − ∇²f for a −4 centre.</li>
+    <li>Log s = c log(1+r); gamma s = c r^γ; negative s = L−1−r.</li>
+    <li>HSI: I = mean, S = 1 − 3min/sum, θ from the arccos formula.</li>
+    <li>Huffman: merge the two smallest, re-sort, code backwards; L_avg = Σ p l.</li>
+    <li>Sampling rate must be greater than 2 μ_max.</li>
+    <li>Opening = erode then dilate; closing = dilate then erode.</li>
+   </ul>
+  </div>
+ </div>
+ <h3 style="margin-top:32px">Formula sheet (very high and high topics)</h3>
+ <table class="tbl stack" id="fsheet"><thead><tr><th>Topic</th><th>Formulas</th></tr></thead><tbody></tbody></table>
+ <h3 style="margin-top:32px">Last 48 hours</h3>
+ <div class="chk" id="lastList"></div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap small muted">
+ Prepared by Ahsanul Hoque Abir for CSE-4103. Sources: the course topic guide (Chapters 1–10) and the past-paper solution manual (3rd, 10th, 11th, 12th and 13th batch papers). Counts are actual; tiers are estimates.
+</div></footer>
+<div id="tip" role="tooltip"></div>
+<script>
+/* Syllabus, study content, math types, roadmap and corrections.
+   Built from the user's syllabus PDF and PYQ solution manual. */
+const PAPERS = [
+ {id:"B03-M1",label:"3rd batch, Mid 1",kind:"Mid"},
+ {id:"B03-M2",label:"3rd batch, Mid 2",kind:"Mid"},
+ {id:"B03-F",label:"3rd batch Final 2014",kind:"Final"},
+ {id:"B10-F",label:"10th batch Final 2022",kind:"Final"},
+ {id:"B11-M",label:"11th batch Mid",kind:"Mid"},
+ {id:"B11-F",label:"11th batch Final 2023",kind:"Final"},
+ {id:"B12-M",label:"12th batch Mid",kind:"Mid"},
+ {id:"B12-F",label:"12th batch Final 2024",kind:"Final"},
+ {id:"B13-M",label:"13th batch Mid",kind:"Mid"}
+];
+
+/* tier = estimated importance (VH, H, M, L). Real counts are computed from PARTS. */
+const CH = [
+{id:"C1",n:1,name:"Introduction",short:"Intro",deps:[],
+ order:"Read first. Short, almost all theory, and it sets the vocabulary used everywhere else.",
+ topics:[
+ {id:"C1.T1",t:"What is DIP (definitions, levels, IP vs analysis vs vision)",tier:"H",
+  pts:["Image as f(x,y); a digital image has finite x, y and intensity values; a pixel is one element.","Low-level (image in, image out), mid-level (image in, attributes out), high-level (making sense, recognition).","Image processing ends where image analysis begins; computer vision aims at human-like understanding.","The step that assigns a label from descriptors is recognition (classification)."]},
+ {id:"C1.T2",t:"Origins of DIP",tier:"L",pts:["Bartlane cable system (1920s), 5 then 15 gray levels.","Ranger 7 (1964, JPL) and the CAT scanner (1970s).","DIP grew with digital computers: transistor, IC, microprocessor."]},
+ {id:"C1.T3",t:"Imaging across the EM spectrum I: gamma, X-ray, UV",tier:"M",
+  pts:["Gamma: nuclear medicine (bone scans), PET, astronomy (Cygnus Loop), reactor valve inspection.","X-ray: chest X-ray, angiography, CAT, industrial circuit-board inspection.","UV: fluorescence microscopy, astronomy."]},
+ {id:"C1.T4",t:"Imaging across the EM spectrum II: visible, IR, microwave, radio",tier:"L",
+  pts:["Visible/IR: microscopy, LANDSAT bands, weather satellites, license plates, inspection.","Microwave: radar (works through clouds, at night).","Radio: MRI, radio astronomy."]},
+ {id:"C1.T5",t:"Other modalities and fundamental steps of DIP",tier:"H",
+  pts:["Ultrasound, electron microscopy (TEM, SEM), synthetic and fractal images.","Steps: acquisition, enhancement, restoration, color, wavelets, compression, morphology, segmentation, representation/description (feature extraction), recognition.","Knowledge base talks to every step; draw the block diagram."]},
+ {id:"C1.T6",t:"Components of an image processing system",tier:"M",
+  pts:["Sensors and digitizers, specialized hardware (ALU, GPU), computer, software.","Mass storage: short-term (frame buffers), on-line (fast recall, disks), archival (tape, optical).","Displays, hardcopy devices, networking and cloud."]}
+ ],
+ check:["Write the definition of a digital image and a pixel","Explain the three levels of processing","Draw the fundamental-steps block diagram with the knowledge base","Name 3 storage categories with examples","List gamma-ray and X-ray applications"]},
+{id:"C2",n:2,name:"Digital Image Fundamentals",short:"Fundamentals",deps:["C1"],
+ order:"Second. Pixel relationships and sampling feed Chapters 3, 9 and 10, and this chapter carries many sure-shot numericals.",
+ topics:[
+ {id:"C2.T1",t:"Visual perception (eye, retinal image, brightness adaptation)",tier:"VH",
+  pts:["Cones (6–7 million, color, photopic) and rods (75–150 million, scotopic).","Retinal image height h = 17 × H / D mm (lens-to-retina distance about 17 mm).","Brightness adaptation: the eye covers about 10^10 levels but only a small range at once around the adaptation level.","Weber ratio ΔIc / I: small means good discrimination. Mach bands and simultaneous contrast show perceived brightness is not just intensity."],
+  f:["h = 17·H/D (mm)","Weber ratio = ΔIc / I"]},
+ {id:"C2.T2",t:"Light and the EM spectrum",tier:"M",
+  pts:["λ = c/ν, E = hν; visible band about 400–700 nm (0.43–0.79 µm in the book).","Monochromatic (achromatic) light has only intensity (gray level).","Radiance (total energy from the source, W), luminance (energy perceived, lm), brightness (subjective)."],
+  f:["λ = c/ν","E = hν"]},
+ {id:"C2.T3",t:"Sensing, acquisition and the image formation model",tier:"H",
+  pts:["Single sensor (needs motion), sensor strip (line scan, CAT rings), sensor array (CCD/CMOS camera).","f(x,y) = i(x,y)·r(x,y), 0 < i < ∞, 0 < r < 1 (0 total absorption, 1 total reflectance)."],
+  f:["f(x,y) = i(x,y) · r(x,y)"]},
+ {id:"C2.T4",t:"Sampling, quantization, storage, resolution, interpolation",tier:"VH",
+  pts:["Sampling digitizes coordinates; quantization digitizes amplitude.","Bits b = M × N × k with L = 2^k levels; divide by 8 for bytes.","Spatial resolution: smallest discernible detail (dpi, line pairs). Intensity resolution: smallest discernible change (bits). Too few levels cause false contouring; too few samples cause checkerboard effect.","Interpolation: nearest neighbour (1 pixel), bilinear (4 neighbours, v = ax+by+cxy+d), bicubic (16 neighbours)."],
+  f:["b = M·N·k bits","L = 2^k","bilinear: v(x,y) = ax + by + cxy + d"]},
+ {id:"C2.T5",t:"Pixel relationships (neighbours, adjacency, paths, distances)",tier:"VH",
+  pts:["N4(p): up, down, left, right. ND(p): 4 diagonals. N8 = N4 ∪ ND.","4-adjacent: q in N4(p). 8-adjacent: q in N8(p). m-adjacent: q in N4(p), or q in ND(p) and N4(p) ∩ N4(q) has no pixel with value in V.","m-adjacency removes the ambiguous double paths of 8-adjacency.","Path length = number of moves. Regions, boundaries, foreground (union of regions) and background (complement).","D4 = |x−s| + |y−t|, D8 = max(|x−s|, |y−t|), De = √((x−s)² + (y−t)²). Dm depends on the pixel values."],
+  f:["D4 = |x−s| + |y−t|","D8 = max(|x−s|, |y−t|)","De = √((x−s)²+(y−t)²)"]},
+ {id:"C2.T6",t:"Mathematical tools (array ops, arithmetic, sets, transforms, probability)",tier:"M",
+  pts:["Array (element-wise) vs matrix product; linear operator test H[af1+bf2] = aH[f1]+bH[f2]. Max is not linear.","Averaging K noisy images: mean stays f, noise variance drops to σ²/K.","Subtraction for change detection (digital subtraction angiography); multiplication for shading correction and masks.","Set and logical operations, single-pixel, neighbourhood and geometric (affine) operations, image registration, histogram as a probability estimate."],
+  f:["σ²(ḡ) = σ²(η) / K"]}
+ ],
+ check:["Solve one retinal-height numerical without notes","Compute storage bits and bytes for two image sizes","Find 4-, 8- and m-paths on the 3×3 matrix","Compute D4, D8 and the m-path length on one example","Explain sampling vs quantization with the figure","Do one bilinear interpolation","Explain why averaging K images reduces noise"]},
+{id:"C3",n:3,name:"Intensity Transformations and Spatial Filtering",short:"Intensity & filtering",deps:["C2"],
+ order:"Third, and the heaviest. Spend the most time here: it carries the most marks and the most numericals.",
+ topics:[
+ {id:"C3.T1",t:"Negatives and basic intensity mapping (enhancement basics)",tier:"H",
+  pts:["Enhancement makes an image more suitable for a specific application; spatial domain vs frequency domain.","s = T(r); point processing uses a 1×1 neighbourhood. Negative s = L − 1 − r. Thresholding is the limit of contrast stretching.","Negatives show white or gray detail inside large dark regions (mammograms)."],
+  f:["s = L − 1 − r"]},
+ {id:"C3.T2",t:"Log transformation",tier:"H",
+  pts:["s = c·log(1 + r): expands dark values, compresses bright ones.","Used to display a Fourier spectrum (range 0 to about 10^6).","Inverse log does the opposite."],
+  f:["s = c log(1 + r)","c = (L−1)/log(1 + r_max)"]},
+ {id:"C3.T3",t:"Power-law (gamma) transformation and gamma correction",tier:"H",
+  pts:["s = c·r^γ. γ < 1 brightens (like log), γ > 1 darkens. γ = 1 identity.","Gamma correction: a CRT has s = r^2.5, so pre-process with s = r^(1/2.5) = r^0.4."],
+  f:["s = c r^γ","correction: s = r^(1/γ)"]},
+ {id:"C3.T4",t:"Piecewise-linear: contrast stretching, intensity slicing, bit-plane slicing",tier:"H",
+  pts:["Contrast stretching with control points (r1,s1), (r2,s2); r1 = r2, s1 = 0, s2 = L−1 gives thresholding.","Intensity-level slicing: highlight [A,B] in binary form or keep the background.","Bit-plane k = floor(r / 2^k) mod 2. Higher planes hold most visual information; used in compression."],
+  f:["s = (s2−s1)/(r2−r1)·(r − r1) + s1 (middle segment)","plane_k(r) = ⌊r/2^k⌋ mod 2"]},
+ {id:"C3.T5",t:"Histogram fundamentals and equalization",tier:"VH",
+  pts:["h(rk) = nk; p(rk) = nk/MN. Dark image: bars on the left; bright: right; low contrast: narrow; high contrast: wide and even.","Equalization s_k = (L−1)·Σ p(rj), j = 0..k, then round.","Continuous proof: ps(s) = pr(r)|dr/ds| = 1/(L−1), a uniform PDF.","Equalization is automatic and needs no parameters; contrast stretching needs control points."],
+  f:["s_k = (L−1) Σ_{j≤k} n_j / MN","p_s(s) = p_r(r) |dr/ds| = 1/(L−1)"]},
+ {id:"C3.T6",t:"Histogram matching and local histogram processing",tier:"M",
+  pts:["Matching (specification): equalize the input (s_k) and the target (G(z_q)), then map each s_k to the z with the closest G(z).","Needed when equalization over-brightens or a specific look is wanted.","Local processing: equalize inside a moving window; use local mean and variance to decide where to enhance."],
+  f:["G(z_q) = (L−1) Σ p_z(z_i)","z = G⁻¹(s)"]},
+ {id:"C3.SF0",t:"Spatial filtering mechanics: correlation and convolution (implied, not listed)",tier:"H",
+  pts:["g(x,y) = Σ Σ w(s,t) f(x+s, y+t) for correlation; convolution rotates the kernel by 180° first.","They give the same result for symmetric kernels. Convolution with a unit impulse gives the kernel itself.","This mechanics is not a listed topic, but every filter numerical needs it, and three past parts ask it directly."],
+  f:["correlation: Σ w(s,t) f(x+s,y+t)","convolution: Σ w(s,t) f(x−s,y−t)"]},
+ {id:"C3.SF1",t:"Box and Gaussian smoothing (lowpass) filters",tier:"H",
+  pts:["Box (average) 1/9 [1 1 1; 1 1 1; 1 1 1]; weighted 1/16 [1 2 1; 2 4 2; 1 2 1].","Smoothing reduces noise and blurs edges; coefficients sum to 1.","Gaussian w = K·exp(−(s²+t²)/2σ²): circularly symmetric, separable, more natural blur; kernel size about 6σ.","Border artifacts depend on padding; know that they exist."],
+  f:["box: (1/mn) Σ f","Gaussian: K e^{−(s²+t²)/(2σ²)}"]},
+ {id:"C3.SF2",t:"Order-statistic filters: median, min, max",tier:"M",
+  pts:["Median: sort the window, take the middle (5th of 9). Best for salt-and-pepper, keeps edges.","Max finds bright points (removes pepper); min finds dark points (removes salt)."]},
+ {id:"C3.SF3",t:"Sharpening foundations and the Laplacian",tier:"VH",
+  pts:["f′(x) = f(x+1) − f(x); f″(x) = f(x+1) + f(x−1) − 2f(x).","First derivative: non-zero along ramps (thick edges). Second: zero along ramps, non-zero at their ends, double response at steps, stronger on fine detail.","Laplacian ∇²f = f(x+1,y)+f(x−1,y)+f(x,y+1)+f(x,y−1) − 4f(x,y). Masks [0 1 0;1 −4 1;0 1 0] or with diagonals −8.","Sharpen: g = f + c∇²f with c = −1 for a negative centre. Composite mask [0 −1 0; −1 5 −1; 0 −1 0]."],
+  f:["f′ = f(x+1) − f(x)","f″ = f(x+1)+f(x−1)−2f(x)","g = f − ∇²f (negative-centre mask)"]},
+ {id:"C3.SF4",t:"Unsharp masking and high-boost filtering",tier:"M",
+  pts:["Blur, subtract: g_mask = f − f̄. Add back: g = f + k·g_mask.","k = 1 unsharp masking, k > 1 high-boost, k < 1 de-emphasizes the mask.","Gives a cleaner result than the raw Laplacian; used in printing and publishing."],
+  f:["g_mask = f − f̄","g = f + k·g_mask"]},
+ {id:"C3.SF5",t:"Gradient (Sobel) and building highpass, bandreject, bandpass",tier:"M",
+  pts:["∇f = [gx, gy]; M = √(gx² + gy²) ≈ |gx| + |gy|; α = tan⁻¹(gy/gx); the edge is perpendicular to the gradient.","Sobel (G&W, x down the rows): gx = (z7+2z8+z9) − (z1+2z2+z3), gy = (z3+2z6+z9) − (z1+2z4+z7).","Highpass = original (unit impulse) − lowpass. Bandreject = lowpass + highpass at two cut-offs; bandpass = 1 − bandreject."],
+  f:["M ≈ |gx| + |gy|","HP = δ − LP","BP = δ − BR"]}
+ ],
+ check:["Write all intensity transforms with graphs (negative, log, gamma, stretching)","Derive bit planes of a tiny image","Equalize an 8-level histogram in under 10 minutes","State and prove the uniform-PDF result","Explain histogram matching steps","Do correlation and convolution on a 1-D example","Smooth and median-filter a 3×3 block","Fill the full f′, f″, Laplacian and sharpened rows for a 25-sample strip","Explain unsharp masking and high-boost","Apply Sobel to a 3×3 block"]},
+{id:"C5",n:5,name:"Image Restoration and Reconstruction",short:"Restoration",deps:["C3"],
+ order:"Right after Chapter 3: the listed topics are all spatial filters, so the filtering skills carry over directly.",
+ topics:[
+ {id:"C5.T1",t:"Degradation/restoration model and noise properties",tier:"M",
+  pts:["g(x,y) = h(x,y) ⋆ f(x,y) + η(x,y); G = HF + N.","Enhancement is subjective; restoration is objective and uses a model of the degradation.","White noise has a constant Fourier spectrum; noise assumed independent of coordinates and uncorrelated with the image (except periodic noise)."],
+  f:["g = h ⋆ f + η","G = H·F + N"]},
+ {id:"C5.T2",t:"Gaussian noise",tier:"M",pts:["p(z) = (1/(√(2π)σ)) e^{−(z−z̄)²/2σ²}.","About 70% of values within z̄ ± σ, 95% within ± 2σ.","Comes from sensor and electronic circuit noise."],f:["p(z) = (1/√(2π)σ) e^{−(z−z̄)²/(2σ²)}"]},
+ {id:"C5.T3",t:"Uniform, salt-and-pepper, periodic noise; estimating noise",tier:"M",
+  pts:["Uniform p(z) = 1/(b−a) on [a,b]; mean (a+b)/2, variance (b−a)²/12.","Impulse: p(z) = Ps at z = 2^k − 1 (salt), Pp at z = 0 (pepper).","Periodic noise comes from electrical interference; it shows as spikes in the spectrum.","Estimate parameters from a flat strip of the image: compute its histogram mean and variance.","Rayleigh, Erlang and exponential are not in the listed topics but one past part (B12-F 6(c)) asks for Rayleigh."],
+  f:["uniform: z̄ = (a+b)/2, σ² = (b−a)²/12"]},
+ {id:"C5.T4",t:"Mean filters: arithmetic, geometric, harmonic",tier:"M",
+  pts:["Arithmetic: (1/mn) Σ g. Geometric: (Π g)^{1/mn}, less detail loss. Harmonic: mn / Σ(1/g), good for salt and Gaussian, bad for pepper."],
+  f:["geometric: [Π g]^{1/mn}","harmonic: mn / Σ (1/g)"]},
+ {id:"C5.T5",t:"Order-statistic filters: median, max/min, midpoint, alpha-trimmed",tier:"M",
+  pts:["Median for impulse noise; max for pepper; min for salt.","Midpoint ½(max + min): Gaussian or uniform noise.","Alpha-trimmed: delete d/2 lowest and d/2 highest, average the rest; mixes impulse and Gaussian noise."],
+  f:["midpoint = ½[max + min]","alpha-trimmed = (1/(mn−d)) Σ g_r"]},
+ {id:"C5.T6",t:"Adaptive filters: local noise reduction, adaptive median",tier:"M",
+  pts:["Local noise reduction: f̂ = g − (σ²η/σ²L)(g − mL). If σ²η = 0 return g; if σ²L ≫ σ²η keep g (edge); if equal return mL.","Adaptive median, level A: A1 = zmed − zmin, A2 = zmed − zmax; if A1 > 0 and A2 < 0 go to B, else grow the window. Level B: if zxy is not an extreme output zxy, else zmed."],
+  f:["f̂ = g − (σ²_η/σ²_L)(g − m_L)"]}
+ ],
+ check:["Write the degradation model and enhancement vs restoration","Sketch Gaussian, uniform and impulse PDFs with mean and variance","Compare arithmetic, geometric and harmonic means on one window","Explain midpoint and alpha-trimmed filters","Run the adaptive median logic on a small window"]},
+{id:"C6",n:6,name:"Color Image Processing",short:"Color",deps:["C2"],
+ order:"After restoration. It reuses Chapter 2 (light) and Chapter 3 (slicing, smoothing), and HSI/CMYK numericals recur.",
+ topics:[
+ {id:"C6.T1",t:"Color fundamentals (light, primaries, HSB, chromaticity, CIE)",tier:"H",
+  pts:["Achromatic light has intensity only; chromatic light spans about 400–700 nm.","Radiance, luminance, brightness. Cones: 65% red, 33% green, 2% blue sensitive.","Primaries of light R, G, B (additive); primaries of pigment C, M, Y (subtractive).","Brightness, hue (dominant wavelength) and saturation (purity). Hue + saturation = chromaticity.","Trichromatic coefficients x = X/(X+Y+Z), x + y + z = 1; the CIE diagram shows all colors, with white near the centre."],
+  f:["x = X/(X+Y+Z)","x + y + z = 1"]},
+ {id:"C6.T2",t:"RGB, CMY and CMYK models",tier:"H",
+  pts:["RGB cube; 8 bits per channel gives 24-bit full color, 2^24 = 16,777,216 colors; gray line from black to white.","CMY = (L−1) − RGB. K = min(C,M,Y); C = (C−K)/(1−K) in normalised form."],
+  f:["C = 1 − R, M = 1 − G, Y = 1 − B","K = min(C,M,Y)"]},
+ {id:"C6.T3",t:"HSI color model and conversions",tier:"H",
+  pts:["HSI separates intensity from color, matching how people describe color.","θ = cos⁻¹{½[(R−G)+(R−B)] / √((R−G)² + (R−B)(G−B))}; H = θ if B ≤ G, else 360° − θ.","S = 1 − 3·min(R,G,B)/(R+G+B); I = (R+G+B)/3.","Inverse by sector: RG (0–120°), GB (120–240°), BR (240–360°)."],
+  f:["I = (R+G+B)/3","S = 1 − 3 min(R,G,B)/(R+G+B)","B = I(1−S); R = I[1 + S cosH / cos(60°−H)]; G = 3I − (R+B)"]},
+ {id:"C6.T4",t:"Pseudocolor and full-color basics",tier:"M",
+  pts:["Pseudocolor assigns colors to gray levels for human interpretation (X-ray baggage, weather maps).","Intensity slicing with planes; intensity-to-color transformations with three functions.","Full-color: per-component processing vs vector (color pixel) processing."]},
+ {id:"C6.T5",t:"Color transformations, complements, slicing, smoothing",tier:"L",
+  pts:["s_i = T_i(r_1..r_n). Complements are opposite hues on the color circle.","Color slicing keeps colors inside a cube or sphere around a prototype, sets others to neutral.","Smoothing averages each RGB channel in the window."]},
+ {id:"C6.T6",t:"Color segmentation and noise in color images",tier:"L",
+  pts:["HSI: threshold the saturation and use hue to pick the color.","RGB: Euclidean distance D(z,a) = ‖z − a‖ ≤ D0 from a reference color.","Noise is per channel; converting to HSI spreads it, hue and saturation get noisier."],
+  f:["D(z,a) = √((zR−aR)²+(zG−aG)²+(zB−aB)²)"]}
+ ],
+ check:["Define brightness, hue and saturation","Draw and explain the CIE chromaticity diagram","Convert a tiny 3-bit RGB image to CMYK","Convert one RGB triple to HSI and back","Explain pseudocolor with intensity slicing","Describe color slicing and RGB-distance segmentation"]},
+{id:"C9",n:9,name:"Morphological Image Processing",short:"Morphology",deps:["C2"],
+ order:"Before segmentation. It is short and set-based, and needs only Chapter 2 adjacency.",
+ topics:[
+ {id:"C9.T1",t:"Preliminaries: sets, reflection, translation, SE",tier:"M",pts:["Reflection B̂ = {w | w = −b}; translation (B)z = {c | c = b + z}.","Structuring element with an origin. Fit: all SE pixels inside the object; hit: at least one overlaps; miss: none."]},
+ {id:"C9.T2",t:"Erosion",tier:"H",pts:["A ⊖ B = {z | (B)z ⊆ A}: shrinks objects, removes thin lines and small parts (Example 9.1)."],f:["A ⊖ B = {z | (B)_z ⊆ A}"]},
+ {id:"C9.T3",t:"Dilation and duality",tier:"H",pts:["A ⊕ B = {z | (B̂)z ∩ A ≠ ∅}: grows objects, bridges gaps (Example 9.2 broken text).","Duality: (A ⊖ B)ᶜ = Aᶜ ⊕ B̂."],f:["A ⊕ B = {z | (B̂)_z ∩ A ≠ ∅}","(A ⊖ B)^c = A^c ⊕ B̂"]},
+ {id:"C9.T4",t:"Opening and closing",tier:"H",pts:["Opening A ∘ B = (A ⊖ B) ⊕ B: smooths contours, breaks necks, removes small bright objects.","Closing A • B = (A ⊕ B) ⊖ B: fills small holes and gaps.","Both are idempotent; they are duals of each other."],f:["A∘B = (A⊖B)⊕B","A•B = (A⊕B)⊖B"]},
+ {id:"C9.T5",t:"Hit-or-miss transform",tier:"M",pts:["A ⊛ B = (A ⊖ B1) ∩ (Aᶜ ⊖ B2): B1 matches the foreground shape, B2 the background around it."],f:["A ⊛ B = (A ⊖ B1) ∩ (A^c ⊖ B2)"]},
+ {id:"C9.T6",t:"Boundary extraction and hole filling",tier:"M",pts:["β(A) = A − (A ⊖ B) (Example 9.5).","Hole filling X_k = (X_{k−1} ⊕ B) ∩ Aᶜ until X_k = X_{k−1}; answer X_k ∪ A (Example 9.6)."],f:["β(A) = A − (A⊖B)","X_k = (X_{k−1}⊕B) ∩ A^c"]},
+ {id:"C9.T7",t:"Connected components (and convex hull title)",tier:"L",pts:["X_k = (X_{k−1} ⊕ B) ∩ A, starting from one pixel, until no change (Example 9.7).","Only connected components are listed under the bullets; convex hull appears in the title only."],f:["X_k = (X_{k−1}⊕B) ∩ A"]}
+ ],
+ check:["Define SE, fit, hit and miss","Erode and dilate a small binary grid by hand","Explain opening and closing with the effect on a figure","State the duality relations","Write hit-or-miss, boundary extraction and hole filling formulas"]},
+{id:"C10",n:10,name:"Image Segmentation",short:"Segmentation",deps:["C3","C9"],
+ order:"After morphology. It uses Chapter 3 derivatives and histograms and Chapter 2 connectivity.",
+ topics:[
+ {id:"C10.T1",t:"Fundamentals, point and line detection",tier:"H",
+  pts:["Partition R into R1..Rn: union is R, each Ri connected, disjoint, Q(Ri) true, Q(Ri ∪ Rj) false for adjacent regions.","Two approaches: discontinuity (edges) and similarity (regions, thresholds).","R = Σ wk zk. Point: Laplacian mask and |R| ≥ T. Lines: horizontal, +45°, vertical, −45° masks; pick the largest response."],
+  f:["R = Σ w_k z_k","point: |R(x,y)| ≥ T"]},
+ {id:"C10.T2",t:"Edge models and basic edge detection",tier:"H",
+  pts:["Step, ramp and roof edges. First derivative gives thick edges; second derivative gives a double response and zero crossings at the centre.","Roberts (2×2), Prewitt and Sobel (3×3) gradient operators; smooth first because derivatives amplify noise.","Laplacian of Gaussian and zero crossings (Marr–Hildreth idea)."],
+  f:["M = √(gx²+gy²)","α = tan⁻¹(gy/gx)"]},
+ {id:"C10.T3",t:"Canny detector and edge linking",tier:"M",
+  pts:["Objectives: low error rate, good localization, single response.","Steps: Gaussian smoothing, gradient magnitude and angle, non-maxima suppression, double (hysteresis) thresholding with TL:TH about 1:2 or 1:3 and connectivity.","Local linking: join neighbours with similar magnitude (|M(s)−M(x)| ≤ E) and angle (|α(s)−α(x)| ≤ A)."]},
+ {id:"C10.T4",t:"Global thresholding: iterative and Otsu",tier:"M",
+  pts:["Iterative: pick T, split into G1, G2, T = ½(m1 + m2), repeat until ΔT is small.","Otsu: maximize σ²_B(k) = [mG P1(k) − m(k)]² / [P1(k)(1 − P1(k))].","Smoothing or using only edge pixels sharpens the histogram valley."],
+  f:["T = ½(m1 + m2)","σ²_B(k) = [m_G P1(k) − m(k)]² / [P1(k)(1−P1(k))]"]},
+ {id:"C10.T5",t:"Variable thresholding, region growing, split and merge",tier:"H",
+  pts:["Multiple thresholds (idea only). Variable thresholding by partitioning or local mean/σ: T_xy = aσ_xy + b m_xy.","Region growing: seeds, similarity predicate, connectivity; stop when no neighbour qualifies.","Split and merge with a quadtree: split any region with Q false, merge adjacent regions with Q true."],
+  f:["T_xy = a σ_xy + b m_xy"]},
+ {id:"C10.T6",t:"k-means, superpixels, watershed markers, motion differencing",tier:"L",
+  pts:["k-means: assign each pixel to the nearest mean, update means, repeat.","Superpixels group similar pixels to reduce the problem size.","Watershed over-segments; internal and external markers control it.","Motion: d_ij(x,y) = 1 if |f(x,y,ti) − f(x,y,tj)| > T; accumulative difference images."],
+  f:["d_ij = 1 if |f(ti) − f(tj)| > T"]}
+ ],
+ check:["State the five conditions of segmentation","Apply the point and line masks","Compare step, ramp and roof edges with derivative profiles","List the Canny steps","Run 2–3 iterations of basic global thresholding","Explain Otsu in words and formula","Segment the 6×6 image by region growing and by split and merge"]},
+{id:"C4",n:4,name:"Filtering in the Frequency Domain (4.1–4.3)",short:"Frequency",deps:["C2","C3"],
+ order:"Only 4.1–4.3 are listed: complex numbers, Fourier series, the continuous transform and sampling. Do it before Chapter 7, which builds on it.",
+ topics:[
+ {id:"C4.T1",t:"History and complex numbers",tier:"M",pts:["C = R + jI; |C| = √(R² + I²); θ = tan⁻¹(I/R); polar C = |C|e^{jθ}; conjugate R − jI.","Euler: e^{jθ} = cos θ + j sin θ."],f:["|C| = √(R²+I²)","e^{jθ} = cosθ + j sinθ"]},
+ {id:"C4.T2",t:"Fourier series and impulses (sifting)",tier:"M",pts:["Periodic f(t) = Σ c_n e^{j2πnt/T}, c_n = (1/T)∫ f(t) e^{−j2πnt/T} dt.","Impulse δ(t): ∫ f(t) δ(t − t0) dt = f(t0) (sifting). Impulse train s_ΔT(t) = Σ δ(t − nΔT)."],f:["∫ f(t)δ(t−t0)dt = f(t0)"]},
+ {id:"C4.T3",t:"Continuous Fourier transform, pairs, convolution theorem",tier:"M",pts:["F(μ) = ∫ f(t) e^{−j2πμt} dt; inverse with +j and no scale.","Box of width W, height A → AW·sin(πμW)/(πμW): zeros at μ = ±1/W, ±2/W ...","Convolution theorem: f ⋆ h ⇔ F·H and f·h ⇔ F ⋆ H.","Linearity follows from the linearity of the integral (and of the sum for the DFT)."],f:["F(μ) = ∫ f(t)e^{−j2πμt}dt","box → AW sinc(μW)","f⋆h ⇔ F·H"]},
+ {id:"C4.T4",t:"Sampling and the sampling theorem",tier:"M",pts:["Sampling multiplies by an impulse train, so the spectrum repeats every 1/ΔT.","A band-limited signal (max μ_max) is recovered if 1/ΔT > 2μ_max (strictly greater). Below that, aliasing."],f:["1/ΔT > 2 μ_max"]}
+ ],
+ check:["Convert a complex number between Cartesian and polar form","State the sifting property","Derive the Fourier transform of a box function","State the 1-D convolution theorem","Solve the chalkboard sampling problem"]},
+{id:"C7",n:7,name:"Wavelet and Other Image Transforms (selected)",short:"Transforms",deps:["C4"],
+ order:"After Chapter 4. Only 7.1–7.6 and the Haar four-sample DWT example are listed. DFT numericals from past papers live here.",
+ topics:[
+ {id:"C7.T1",t:"Vector spaces and the transform pair",tier:"L",pts:["Inner product, norm, orthogonality; orthonormal basis; coefficients by inner products.","Forward T(u) = Σ f(x) r(x,u); inverse f(x) = Σ T(u) s(x,u) (Eqs 7-16, 7-17)."]},
+ {id:"C7.T2",t:"Matrix transforms, correlation, basis images",tier:"L",pts:["T = A F Aᵀ for separable symmetric kernels; F = Aᵀ T A for orthonormal A.","Correlation as a sliding inner product; basis images: an image is a weighted sum of basis images."],f:["T = A F A^T"]},
+ {id:"C7.T3",t:"DFT review (matrix form), DCT, DST",tier:"M",pts:["DFT F(u) = Σ f(x) e^{−j2πux/M}; IDFT has 1/M and +j. F(0) = sum = M × mean.","DCT is real-valued with strong energy compaction, which is why JPEG uses it.","DST briefly: real, sine basis."],f:["F(u) = Σ f(x) e^{−j2πux/M}","f(x) = (1/M) Σ F(u) e^{j2πux/M}"]},
+ {id:"C7.T6",t:"1-D DWT: Haar four-sample example (math only)",tier:"H",pts:["The syllabus marks this one as math only, so expect a numerical.","Use the DWT sums with scale 1/√M = ½, the Haar scaling function φ (all +1) and wavelet ψ (+1 then −1), and ψ(1,k) of height √2 on each half.","For f = {1, 4, −3, 0} the textbook gets W_φ(0,0) = 1 and detail coefficients 4, −1.5√2, −1.5√2 (scale ½ convention)."],f:["W_φ(0,0) = (1/√M) Σ f(x) φ(x)","W_ψ(j,k) = (1/√M) Σ f(x) ψ_{j,k}(x)"]}
+ ],
+ check:["Compute a 4-point DFT and verify with the IDFT","Explain DCT energy compaction","Do the Haar four-sample DWT by hand"]},
+{id:"C8",n:8,name:"Image Compression and Watermarking (selected)",short:"Compression",deps:["C2","C7"],
+ order:"Last of the new material. Listed sections are 8.1, 8.2, 8.5–8.8 and 8.12. JPEG and wavelet coding are not listed.",
+ topics:[
+ {id:"C8.T1",t:"Fundamentals: redundancy, compression ratio, fidelity, model",tier:"H",pts:["C = b/b′, R = 1 − 1/C.","Coding, spatial/temporal (interpixel) and irrelevant (psychovisual) redundancy.","Entropy H = −Σ p log2 p; fidelity criteria (rms error, SNR); encoder = mapper, quantizer (lossy only), symbol coder."],f:["C = b/b′","R = 1 − 1/C","H = −Σ p log₂ p"]},
+ {id:"C8.T2",t:"Huffman coding",tier:"H",pts:["Merge the two least probable symbols, re-sort, repeat; assign 0/1 backwards.","Prefix-free, optimal for symbol-by-symbol coding: H ≤ L_avg < H + 1."],f:["L_avg = Σ p_i l_i"]},
+ {id:"C8.T5",t:"LZW coding",tier:"M",pts:["Dictionary starts with 256 gray levels; append new sequences from 256 upward; emit codes for recognized sequences.","No prior probabilities needed, used in GIF, TIFF, PDF; that is why it is popular."]},
+ {id:"C8.T6",t:"Run-length coding",tier:"M",pts:["Store (value, run length) pairs; best on binary images with long runs; used in fax (CCITT) and BMP.","Can expand data when runs are short."]},
+ {id:"C8.T7",t:"Symbol-based (token) coding",tier:"L",pts:["Store a dictionary of symbols (characters) and triplets (x, y, token).","Good for text documents (JBIG2)."]},
+ {id:"C8.T8",t:"Bit-plane coding",tier:"L",pts:["Split into bit planes and code each binary plane (for example with run lengths).","Gray code g_i = a_i ⊕ a_{i+1} reduces the effect of small gray-level changes on the planes."],f:["g_i = a_i ⊕ a_{i+1}, g_{m−1} = a_{m−1}"]},
+ {id:"C8.T12",t:"Digital image watermarking",tier:"L",pts:["Visible vs invisible; fragile vs robust; private vs public.","Simple invisible method: replace the LSBs with the watermark; f_w = (1 − α)f + αw for visible."],f:["f_w = (1−α) f + α w"]}
+ ],
+ check:["Compute C and R for one example","Name the three redundancies with examples","Build a Huffman code and find L_avg and entropy","Trace LZW on a short sequence","Encode a binary row with run-length coding","Explain visible vs invisible watermarks"]}
+];
+
+/* Math problem types, with the PYQ parts that belong to each (verified). */
+const MATH = [
+{id:"m1",name:"Retinal image size",ch:"C2.T1",parts:["B03-M1 2(a)","B03-F 1(a)","B10-F 1(b)","B11-F 8(a)","B11-F 8(b)"],prio:"VH",
+ formula:"h = 17 × H / D (mm), with H and D in the same unit",
+ steps:["Write the similar-triangle ratio H/D = h/17.","Put H and D in metres; h comes out in mm.","Give the answer to 2–3 decimals."],
+ ex:"10 m object at 75 m: h = 17 × 10 / 75 = 2.267 mm. 9 m at 60 m gives 2.55 mm. 13 m at 50 m gives 4.42 mm.",
+ vary:"Object height and distance change; one version asks it in reverse (find H).",
+ tip:"17 mm is the lens-to-retina distance for distant objects; always state it.",
+ err:"Mixing cm and m, or dividing D by H."},
+{id:"m2",name:"Storage bits and bytes",ch:"C2.T4",parts:["B11-M Q2","B11-F 2(a)","B11-F 8(d)","B12-F 1(e)","B13-M 2(b)"],prio:"VH",
+ formula:"b = M × N × k, where L = 2^k levels",
+ steps:["Find k from the number of levels (32 levels → k = 5).","Multiply M × N × k.","Divide by 8 for bytes if asked."],
+ ex:"256×256 with 32 levels: 256 × 256 × 5 = 327,680 bits. 128×256 with 64 levels: 196,608 bits. 512×512 at 8 bpp: 2,097,152 bits = 262,144 bytes.",
+ vary:"Levels given instead of bits; rectangular images; bytes vs bits.",
+ tip:"Powers of two: 256×256 = 65,536.",
+ err:"Using the number of levels (32) instead of bits (5)."},
+{id:"m3",name:"4-, 8- and m-paths and subset adjacency",ch:"C2.T5",parts:["B03-M1 2(b)","B03-F 1(b)","B10-F 1(c)","B11-F 1(b)","B11-M Q1"],prio:"VH",
+ formula:"m-adjacent: q ∈ N4(p), or q ∈ ND(p) and N4(p) ∩ N4(q) has no pixel with value in V",
+ steps:["Mark every pixel whose value is in V.","4-path: follow only up/down/left/right moves.","8-path: diagonal moves allowed; list the shortest.","m-path: test each diagonal link; drop it if a shared 4-neighbour is in V."],
+ ex:"Matrix [2 1 1; 0 2 0; 0 2 1], V = {1,2}, (1,1) to (3,3): one 4-path of length 4; six 8-paths, the shortest of length 2; the m-path has length 4. For S1, S2: not 4-adjacent, but 8- and m-adjacent.",
+ vary:"Different V sets; asking whether two subsets are adjacent.",
+ tip:"If no 4-path exists, say so explicitly; that is a full-mark answer.",
+ err:"Allowing a diagonal m-link when a shared 4-neighbour is in V."},
+{id:"m4",name:"Distance measures (D4, D8, m-path length)",ch:"C2.T5",parts:["B03-M1 2(c)","B10-F 2(a)","B11-F 2(d)"],prio:"H",
+ formula:"D4 = |x−s| + |y−t|; D8 = max(|x−s|, |y−t|); Dm = shortest m-path",
+ steps:["Read the two coordinates.","D4 and D8 use coordinates only.","Dm needs the pixel values and m-adjacency."],
+ ex:"Points (2,4) and (4,2): D4 = 4, D8 = 2, m-path length = 4.",
+ vary:"Chessboard only (2.5 marks) or city block plus m-path.",
+ tip:"Dm ≥ D8 always; Dm can exceed D4 if the path must detour.",
+ err:"Using pixel values for D4 and D8."},
+{id:"m5",name:"Image interpolation",ch:"C2.T4",parts:["B10-F 2(c)"],prio:"M",
+ formula:"Bilinear: weighted sum of the 4 neighbours by area",
+ steps:["Find the fractional offsets a (x) and b (y).","Weights (1−a)(1−b), a(1−b), (1−a)b, ab.","Sum the weighted neighbours."],
+ ex:"Neighbours 10, 20, 30, 40 with weights 0.28, 0.12, 0.42, 0.18: 2.8 + 2.4 + 12.6 + 7.2 = 25; nearest neighbour gives 30.",
+ vary:"Zooming factor questions; bicubic in words only.",tip:"Weights must add to 1.",err:"Using only two neighbours for bilinear."},
+{id:"m6",name:"Histogram equalization (and its proof)",ch:"C3.T5",parts:["B10-F 3(c)","B10-F 7(c)","B11-M Q3","B11-F 3(d)","B12-F 3(d)","B10-F 7(b)"],prio:"VH",
+ formula:"s_k = round[(L−1) Σ_{j≤k} n_j / MN]",
+ steps:["Table columns: r_k, n_k, p(r_k), cumulative, (L−1)×cumulative, rounded s_k.","Merge counts of r values that map to the same s.","Write the new histogram and say what happened to contrast."],
+ ex:"B10-F counts 650, 1123, 890, 556, 429, 245, 122, 81 (MN = 4096, L = 8) give s = 1, 3, 5, 6, 6, 7, 7, 7. The 2-bit image 1300, 2200, 500, 96 gives s = 1, 3, 3, 3.",
+ vary:"8 or 4 levels, 64×64 or 8×8 images, and the uniform-PDF proof.",
+ tip:"Check the last cumulative is exactly 1 and the last s is L−1.",
+ err:"Using p(r_k) instead of the running sum; not merging levels in the output histogram."},
+{id:"m7",name:"Bit-plane and gray-level slicing",ch:"C3.T4",parts:["B10-F 2(d)","B12-F 5(c)"],prio:"H",
+ formula:"plane_k = ⌊r / 2^k⌋ mod 2",
+ steps:["Write every pixel in k-bit binary (3 bits for 0–7).","Read off each plane, MSB first.","Rebuild one pixel to check: 4P2 + 2P1 + P0."],
+ ex:"5 4 0 7 6 7 3 7 7 → plane 2: 1 1 0 1 1 1 0 1 1; plane 1: 0 0 0 1 1 1 1 1 1; plane 0: 1 0 0 1 0 1 1 1 1.",
+ vary:"Same data both times; slicing purposes are the theory half.",tip:"MSB plane = n−1.",err:"Using 8 bits for a 3-bit image."},
+{id:"m8",name:"Smoothing and median on a 3×3 block",ch:"C3.SF1",parts:["B03-M1 4(b)","B11-F 5(b)","B12-F 6(a)","B12-F 4(d)"],prio:"H",
+ formula:"Box: Σ/9. Weighted: Σ w·z / 16. Median: 5th of 9 sorted",
+ steps:["Multiply and add (or sort for the median).","Divide by the mask sum.","Replace only the centre pixel."],
+ ex:"Block [65 54 62; 68 52 55; 46 63 45]: box 510/9 = 56.67 ≈ 57; weighted 906/16 = 56.6 ≈ 57; median 55.",
+ vary:"Mean vs median comparison; impulse noise window.",tip:"Median ignores outliers completely.",err:"Taking the middle of the unsorted list."},
+{id:"m9",name:"Derivatives and Laplacian on a 1-D strip",ch:"C3.SF3",parts:["B03-M1 4(c)","B10-F 5(b)","B11-F 5(a)","B11-F 6(a)","B12-F 7(a)"],prio:"VH",
+ formula:"f′ = f(x+1)−f(x); ∇²f = f(x+1)+f(x−1)−2f(x); g = f − ∇²f",
+ steps:["Write x = 0..24 and f(x).","Fill f′ for x = 0..23 and ∇²f for x = 1..23.","g = f − ∇²f; keep the end points; clip to 0..7 if asked.","Comment: ramp, isolated point, step up, step down, flat."],
+ ex:"Strip 5 4 3 2 1 1 2 0 0 6 6 6 1 0 1 3 1 1 0 0 0 6 7 7 7: ∇²f (x=1..23) = 0 0 0 1 1 −3 2 6 −6 0 −5 4 2 1 −4 2 −1 1 0 6 −5 −1 0. All three B12-F strips were rechecked and are correct.",
+ vary:"Three different strips in B12-F; derivatives-only version.",tip:"Check one value by hand, such as f″(9) = 6 + 0 − 12 = −6.",err:"Off-by-one shifts; adding instead of subtracting with a negative-centre mask."},
+{id:"m10",name:"Correlation vs convolution",ch:"C3.SF0",parts:["B10-F 4(d)"],prio:"M",
+ formula:"Convolution = correlation with the kernel rotated by 180°",
+ steps:["Pad the signal.","Slide the kernel (rotated for convolution) and sum products.","Show the impulse example: correlation gives the rotated kernel, convolution the kernel itself."],
+ ex:"f = 0 0 0 1 0 0 0, w = 1 2 3: correlation output 3 2 1 around the impulse; convolution 1 2 3.",vary:"1-D or 2-D.",tip:"Symmetric kernels give identical results.",err:"Forgetting to rotate the kernel."},
+{id:"m11",name:"Fourier basics: complex numbers, FT of a box, sampling rate",ch:"C4.T1",parts:["B03-F 4(a)","B03-F 4(c)","B03-F 7(a)"],prio:"M",
+ formula:"|C| = √(R²+I²); box → AW sinc(μW); 1/ΔT > 2μ_max",
+ steps:["Complex: magnitude, angle, conjugate, polar form.","Box: integrate e^{−j2πμt} from −W/2 to W/2.","Sampling: find the highest frequency, double it, and state the rate must exceed it."],
+ ex:"Chalkboard of 1 mm squares: period 2 mm, f0 = 0.5 cycles/mm, so the sampling rate must be greater than 1 sample/mm.",
+ vary:"Only one old paper (2014) asks these.",tip:"Units: samples/mm vs cycles/mm.",err:"Writing ≥ instead of > for the Nyquist rate."},
+{id:"m12",name:"DFT and IDFT",ch:"C7.T3",parts:["B10-F 5(c)","B12-F 4(b)"],prio:"H",
+ formula:"F(u) = Σ f(x) e^{−j2πux/M}; f(x) = (1/M) Σ F(u) e^{j2πux/M}",
+ steps:["For M = 4 use e^{−j2πux/4} = (−j)^{ux}.","Compute F(0)..F(3).","Check with the IDFT for one sample."],
+ ex:"f = [1, 2, 3, 4]: F = 10, −2+2j, −2, −2−2j; IDFT gives f(0) = (1/4)(10 − 2 + 2j − 2 − 2 − 2j) = 1.",
+ vary:"Definitions only (4 marks) or with numbers.",tip:"F(0) = sum of samples.",err:"Forgetting the 1/M in the IDFT."},
+{id:"m13",name:"Color conversions (RGB ↔ CMYK, RGB ↔ HSI)",ch:"C6.T3",parts:["B03-F 5(b)","B10-F 8(b)"],prio:"H",
+ formula:"C′ = (L−1) − R; K = min; C = (C′−K)/((L−1)−K). HSI: θ formula, S = 1 − 3min/(R+G+B), I = mean",
+ steps:["Normalise if needed (levels 0–7 → divide by 7).","CMYK: complement, take K, rescale; handle black separately.","HSI: compute θ, choose H by B ≤ G, then S and I."],
+ ex:"(2,6,1) at 3 bits: C′M′Y′ = (5,1,6), K = 1, C = 0.667, M = 0, Y = 0.833. RGB (0.8, 0.4, 0.2) → H = 19.1°, S = 0.571, I = 0.467.",
+ vary:"Tiny matrices; HSI derivation from color triangles.",tip:"Black (0,0,0) gives K = 1 and C = M = Y = 0.",err:"Using 255 when the image has 8 levels."},
+{id:"m14",name:"Huffman coding",ch:"C8.T2",parts:["B10-F 6(b)"],prio:"H",
+ formula:"L_avg = Σ p l; H = −Σ p log₂ p",
+ steps:["Sort probabilities; merge the two smallest; re-sort.","Assign 0/1 backwards from the last stage.","Compute L_avg, entropy, compression ratio."],
+ ex:"0.4, 0.3, 0.1, 0.1, 0.06, 0.04: L_avg = 2.2 bits, H = 2.14 bits, C = 3/2.2 = 1.36.",
+ vary:"8 marks once; expect it again because it is a listed topic.",tip:"Ties can be broken either way; L_avg stays the same.",err:"Not re-sorting after each merge."},
+{id:"m15",name:"Region growing and split-and-merge",ch:"C10.T5",parts:["B11-F 4(b)"],prio:"H",
+ formula:"Predicate Q: |value| ≤ T (or similarity to the seed); 4-connectivity",
+ steps:["Threshold the image to an L/H map.","Grow from the seed through 4-neighbours that satisfy Q.","Split by quadtree until each block is uniform, then merge adjacent uniform blocks."],
+ ex:"6×6 image with threshold ≤ 4, seed (2,2): the low region has 25 pixels, the high region 11.",
+ vary:"An 11-mark question once; seed and predicate may change.",tip:"State your connectivity and seed.",err:"Joining diagonal pixels when 4-connectivity was stated."},
+{id:"mX",name:"Off-syllabus math (camera geometry, CNN output size)",ch:"OFF",parts:["B03-F 8(a)","B12-F 8(b)"],prio:"L",
+ formula:"Camera: k = (f+Δf)/f, k = d/(d+Δt). CNN: O = (N − F + 2P)/S + 1",
+ steps:["Not in the current syllabus; skip unless your teacher adds it."],
+ ex:"64×64 input, 5×5 filter, P = 2, S = 1 gives 64×64.",vary:"",tip:"",err:""}
+];
+
+/* Syllabus math with no past question (practice targets, estimated). */
+const MATH_NEW = [
+ {t:"Contrast stretching and log/gamma values",ch:"C3.T4",why:"Numbers are easy to set and the formulas are listed."},
+ {t:"Histogram matching (specification)",ch:"C3.T6",why:"Listed topic; only its need was asked so far."},
+ {t:"Gaussian kernel values",ch:"C3.SF1",why:"Newly listed next to the box filter."},
+ {t:"Unsharp masking and high-boost on a pixel",ch:"C3.SF4",why:"Listed topic with no past question."},
+ {t:"Sobel gradient magnitude and direction",ch:"C3.SF5",why:"Listed topic; the manual's practice set includes it."},
+ {t:"Geometric, harmonic, midpoint, alpha-trimmed on a window",ch:"C5.T4",why:"Ch 5 mean and order-statistic filters are new numerically."},
+ {t:"Adaptive median on a window",ch:"C5.T6",why:"Only its idea was asked (B12-F 7(c))."},
+ {t:"Haar DWT four-sample example",ch:"C7.T6",why:"The syllabus itself marks it 'Only MATH'."},
+ {t:"Run-length and LZW tracing",ch:"C8.T6",why:"Listed coding methods with easy numericals."},
+ {t:"Erosion, dilation, boundary extraction on a grid",ch:"C9.T2",why:"Morphology so far was asked as theory only."},
+ {t:"Iterative global threshold and Otsu",ch:"C10.T4",why:"Listed algorithms; easy to set on a small histogram."}
+];
+
+const CORR = [
+ {where:"Manual §3.6, B03-F 7(a) chalkboard",was:"Minimum sampling rate fs ≥ 1 sample/mm.",fix:"The sampling theorem needs a rate strictly greater than twice the highest frequency: more than 1 sample/mm. At exactly 1 sample/mm the samples can land on the square edges and the pattern is lost.",kind:"Math"},
+ {where:"Manual §6.1 exam tip",was:"Equalization never reduces the number of distinct levels but can merge levels.",fix:"Merging is a reduction. Equalization never increases the number of distinct levels and often reduces it: in B10-F 3(c), 8 input levels become 5 output levels (1, 3, 5, 6, 7).",kind:"Statement"},
+ {where:"Manual §7.4 table and tip",was:"Sharpening mask coefficients sum to 0.",fix:"Only derivative (Laplacian, gradient) masks sum to 0. A composite sharpening mask such as [0 −1 0; −1 5 −1; 0 −1 0] sums to 1, so flat regions keep their value.",kind:"Statement"},
+ {where:"Manual §15.1 Sobel practice",was:"Gx uses column differences (z3+2z6+z9) − (z1+2z4+z7).",fix:"In Gonzalez & Woods, x runs down the rows, so gx = (z7+2z8+z9) − (z1+2z2+z3) and gy = (z3+2z6+z9) − (z1+2z4+z7). The magnitude is the same; the angle changes (Z1 gives α = 90°, not 0°). Follow the textbook naming in the exam.",kind:"Convention"},
+ {where:"Manual §7.6 Laplacian strip tables",was:"Last row described as 'rescaled to 0–7'.",fix:"The row is clipped (negatives to 0, values above 7 to 7), not rescaled. Rescaling would map the minimum to 0 and the maximum to 7 linearly and give different numbers. Say which one you use.",kind:"Wording"},
+ {where:"B11-F 3(d) and B12-F 3(d) data",was:"Counts given with MN = 4096.",fix:"The printed counts add up to 4098. The manual already notes this and uses 4096; with 4098, s3 becomes 5 instead of 6 (5.499 vs 5.501). Write the total you used.",kind:"Data note"}
+];
+
+const ROADMAP = [
+ {ph:"Phase 1",t:"Foundations",ch:["C1","C2"],items:["Study Ch 1 topics 1–6 and write the steps diagram","Study Ch 2 topics 1–6","Drill retinal size, storage bits, paths and distances (math types 1–5)","Solve every Ch 1 and Ch 2 past part"]},
+ {ph:"Phase 2",t:"Intensity transforms and histograms",ch:["C3"],items:["Study Ch 3 topics 1–4 with graphs","Drill bit-plane slicing","Study histogram topics 5–6 and the proof","Drill all five equalization numericals"]},
+ {ph:"Phase 3",t:"Spatial filtering",ch:["C3"],items:["Study correlation vs convolution","Study smoothing, order-statistic, sharpening, unsharp, Sobel","Drill block filters and the three Laplacian strips","Solve every Ch 3 filtering past part"]},
+ {ph:"Phase 4",t:"Restoration and color",ch:["C5","C6"],items:["Study Ch 5 topics 1–6 and the adaptive filter logic","Study Ch 6 topics 1–6","Drill CMYK and HSI conversions","Solve Ch 5 and Ch 6 past parts"]},
+ {ph:"Phase 5",t:"Morphology and segmentation",ch:["C9","C10"],items:["Study Ch 9 topics 1–7 on small grids","Study Ch 10 topics 1–6","Drill region growing, iterative threshold and Otsu","Solve Ch 9 and Ch 10 past parts"]},
+ {ph:"Phase 6",t:"Frequency, transforms, compression",ch:["C4","C7","C8"],items:["Study Ch 4 topics 1–4 (chalkboard problem)","Study Ch 7 DFT, DCT and the Haar example","Study Ch 8 listed topics and drill Huffman, RLE, LZW","Solve Ch 4, 7, 8 past parts"]},
+ {ph:"Phase 7",t:"Full papers and revision",ch:[],items:["Solve the 2024 final under time","Solve the 2023 final under time","Solve the 2022 final under time","Redo every math type once from memory","Final pass on the revision sheet"]}
+];
+
+</script>
+<script>
+const PARTS = [
+{
+"p": "B03-M1",
+"q": "1(a)",
+"m": 1,
+"t": "C1.T1",
+"k": "T",
+"s": "1.1",
+"x": "Define digital image processing."
+},
+{
+"p": "B03-M1",
+"q": "1(b)",
+"m": 5,
+"t": "C1.T5",
+"k": "T",
+"s": "1.3",
+"x": "Describe the fundamental steps of digital image processing."
+},
+{
+"p": "B03-M1",
+"q": "1(c)",
+"m": 2,
+"t": "C1.T6",
+"k": "T",
+"s": "1.5",
+"x": "Name the three categories of storage for image processing."
+},
+{
+"p": "B03-M1",
+"q": "1(d)",
+"m": 2,
+"t": "C2.T3",
+"k": "T",
+"s": "3.1",
+"x": "Explain the image formation model f(x,y) = i(x,y)·r(x,y)."
+},
+{
+"p": "B03-M1",
+"q": "2(a)",
+"m": 2,
+"t": "C2.T1",
+"k": "M",
+"s": "2.1",
+"x": "Retinal image height of a 13 m object seen from 50 m."
+},
+{
+"p": "B03-M1",
+"q": "2(b)",
+"m": 4,
+"t": "C2.T5",
+"k": "M",
+"s": "4.2",
+"x": "4-, 8- and m-paths from (1,1) to (3,3) for V = {1,2}."
+},
+{
+"p": "B03-M1",
+"q": "2(c)",
+"m": 2.5,
+"t": "C2.T5",
+"k": "M",
+"s": "4.4",
+"x": "Chessboard (D8) distance between two marked pixels."
+},
+{
+"p": "B03-M1",
+"q": "2(d)",
+"m": 1.5,
+"t": "C2.T1",
+"k": "T",
+"s": "2.2",
+"x": "What is brightness adaptation?"
+},
+{
+"p": "B03-M1",
+"q": "3(a)",
+"m": 4.5,
+"t": "C3.T1",
+"k": "T",
+"s": "5.1",
+"x": "Objectives of image enhancement and its two broad categories."
+},
+{
+"p": "B03-M1",
+"q": "3(b)",
+"m": 2.5,
+"t": "C3.T1",
+"k": "T",
+"s": "5.2",
+"x": "Point processing: image negative and thresholding functions."
+},
+{
+"p": "B03-M1",
+"q": "3(c)",
+"m": 4,
+"t": "C3.T5",
+"k": "T",
+"s": "6.1",
+"x": "What is a histogram, and why is histogram equalization needed?"
+},
+{
+"p": "B03-M1",
+"q": "3(d)",
+"m": 1,
+"t": "C3.T5",
+"k": "T",
+"s": "6.2",
+"x": "Identify the image type from two given histograms (figure)."
+},
+{
+"p": "B03-M1",
+"q": "4(a)",
+"m": 2,
+"t": "C3.SF3",
+"k": "T",
+"s": "7.5",
+"x": "First- and second-order derivatives and their properties."
+},
+{
+"p": "B03-M1",
+"q": "4(b)",
+"m": 3,
+"t": "C3.SF1",
+"k": "M",
+"s": "7.2",
+"x": "Smooth a 3×3 block with the averaging mask."
+},
+{
+"p": "B03-M1",
+"q": "4(c)",
+"m": 5,
+"t": "C3.SF3",
+"k": "M",
+"s": "7.6",
+"x": "Laplacian filter: derive the mask and sharpen the 25-sample strip."
+},
+{
+"p": "B03-M2",
+"q": "1(a)",
+"m": 3,
+"t": "C9.T1",
+"k": "T",
+"s": "12.1",
+"x": "Structuring element: when does it hit, fit or miss?"
+},
+{
+"p": "B03-M2",
+"q": "1(b)",
+"m": 4,
+"t": "C9.T2",
+"k": "T",
+"s": "12.2",
+"x": "Explain erosion and dilation.",
+"also": [
+"C9.T3"
+]
+},
+{
+"p": "B03-M2",
+"q": "1(c)",
+"m": 3,
+"t": "C9.T4",
+"k": "T",
+"s": "12.3",
+"x": "Opening and closing: effect on the given binary image (figure)."
+},
+{
+"p": "B03-M2",
+"q": "2(a)",
+"m": 3,
+"t": "C10.T1",
+"k": "T",
+"s": "13.1",
+"x": "What is segmentation? Explain detection of discontinuities."
+},
+{
+"p": "B03-M2",
+"q": "2(b)",
+"m": 4,
+"t": "C10.T5",
+"k": "T",
+"s": "13.2",
+"x": "Global, local and adaptive thresholding.",
+"also": [
+"C10.T4"
+]
+},
+{
+"p": "B03-M2",
+"q": "2(c)",
+"m": 3,
+"t": "C10.T2",
+"k": "T",
+"s": "13.3",
+"x": "Edge models and why the second derivative is used."
+},
+{
+"p": "B03-M2",
+"q": "3(a)",
+"m": 3,
+"t": "OFF",
+"k": "T",
+"s": "14.1",
+"x": "Approaches to pattern recognition."
+},
+{
+"p": "B03-M2",
+"q": "3(b)",
+"m": 2,
+"t": "OFF",
+"k": "T",
+"s": "14.2",
+"x": "Block diagram of a pattern recognition system."
+},
+{
+"p": "B03-M2",
+"q": "3(c)",
+"m": 3,
+"t": "OFF",
+"k": "T",
+"s": "14.3",
+"x": "Steps in designing a classifier."
+},
+{
+"p": "B03-M2",
+"q": "3(d)",
+"m": 2,
+"t": "OFF",
+"k": "T",
+"s": "14.4",
+"x": "Types of feature extraction."
+},
+{
+"p": "B03-F",
+"q": "1(a)",
+"m": 4,
+"t": "C2.T1",
+"k": "M",
+"s": "2.1",
+"x": "Structure of the eye; retinal height of a 10 m object at 75 m."
+},
+{
+"p": "B03-F",
+"q": "1(b)",
+"m": 3,
+"t": "C2.T5",
+"k": "M",
+"s": "4.2",
+"x": "Define a pixel; find 4-, 8- and m-paths (1,1)→(3,3).",
+"also": [
+"C1.T1"
+]
+},
+{
+"p": "B03-F",
+"q": "1(c)",
+"m": 2,
+"t": "C2.T6",
+"k": "T",
+"s": "9.3",
+"x": "How does image averaging reduce noise?",
+"also": [
+"C5.T1"
+]
+},
+{
+"p": "B03-F",
+"q": "1(d)",
+"m": 3,
+"t": "C2.T5",
+"k": "T",
+"s": "4.1",
+"x": "N4, ND and N8 neighbours; 4-, 8- and m-adjacency."
+},
+{
+"p": "B03-F",
+"q": "2(a)",
+"m": 4,
+"t": "C3.T1",
+"k": "T",
+"s": "5.1",
+"x": "Image enhancement: purpose and categories."
+},
+{
+"p": "B03-F",
+"q": "2(b)",
+"m": 3,
+"t": "C3.T1",
+"k": "T",
+"s": "5.2",
+"x": "Point processing, negative and threshold transformations."
+},
+{
+"p": "B03-F",
+"q": "2(c)",
+"m": 3,
+"t": "C2.T4",
+"k": "T",
+"s": "3.4",
+"x": "Spatial resolution versus intensity resolution."
+},
+{
+"p": "B03-F",
+"q": "2(d)",
+"m": 2,
+"t": "C2.T1",
+"k": "T",
+"s": "2.2",
+"x": "Brightness adaptation and Weber ratio."
+},
+{
+"p": "B03-F",
+"q": "3(a)",
+"m": 4,
+"t": "C3.T5",
+"k": "T",
+"s": "6.1",
+"x": "Contrast stretching versus histogram equalization.",
+"also": [
+"C3.T4"
+]
+},
+{
+"p": "B03-F",
+"q": "3(b)",
+"m": 3,
+"t": "C3.T2",
+"k": "T",
+"s": "5.3",
+"x": "Logarithmic transformation."
+},
+{
+"p": "B03-F",
+"q": "3(c)",
+"m": 2,
+"t": "C3.SF3",
+"k": "T",
+"s": "7.4",
+"x": "Applications of sharpening."
+},
+{
+"p": "B03-F",
+"q": "3(d)",
+"m": 3,
+"t": "C3.SF3",
+"k": "T",
+"s": "7.5",
+"x": "Compare first and second derivatives for enhancement."
+},
+{
+"p": "B03-F",
+"q": "4(a)",
+"m": 4,
+"t": "C4.T1",
+"k": "M",
+"s": "8.1",
+"x": "Complex numbers: forms, conjugate and magnitude."
+},
+{
+"p": "B03-F",
+"q": "4(b)",
+"m": 5,
+"t": "C4.T2",
+"k": "T",
+"s": "8.2",
+"x": "Fourier series, impulses and the sifting property."
+},
+{
+"p": "B03-F",
+"q": "4(c)",
+"m": 3,
+"t": "C4.T3",
+"k": "M",
+"s": "8.3",
+"x": "Fourier transform of a box function (AW sinc)."
+},
+{
+"p": "B03-F",
+"q": "5(a)",
+"m": 4,
+"t": "C6.T1",
+"k": "T",
+"s": "10.1",
+"x": "Basic qualities of chromatic light; chromaticity."
+},
+{
+"p": "B03-F",
+"q": "5(b)",
+"m": 6,
+"t": "C6.T3",
+"k": "M",
+"s": "10.5",
+"x": "HSI model and RGB↔HSI conversion."
+},
+{
+"p": "B03-F",
+"q": "5(c)",
+"m": 2,
+"t": "C6.T4",
+"k": "T",
+"s": "10.6",
+"x": "What is pseudocolor image processing?"
+},
+{
+"p": "B03-F",
+"q": "6(a)",
+"m": 3,
+"t": "C10.T2",
+"k": "T",
+"s": "13.3",
+"x": "Edge detection and the second derivative."
+},
+{
+"p": "B03-F",
+"q": "6(b)",
+"m": 3,
+"t": "C8.T1",
+"k": "T",
+"s": "11.1",
+"x": "Lossless versus lossy compression."
+},
+{
+"p": "B03-F",
+"q": "6(c)",
+"m": 4,
+"t": "C8.T1",
+"k": "T",
+"s": "11.1",
+"x": "Data redundancies and the source encoder."
+},
+{
+"p": "B03-F",
+"q": "6(d)",
+"m": 2,
+"t": "C8.X",
+"k": "T",
+"s": "11.6",
+"x": "Block diagram of wavelet-based compression.",
+"note": "Wavelet coding (8.11) is not in the listed Ch 8 topics."
+},
+{
+"p": "B03-F",
+"q": "7(a)",
+"m": 4,
+"t": "C4.T4",
+"k": "M",
+"s": "3.6",
+"x": "Minimum sampling rate for a chalkboard image of 1 mm squares."
+},
+{
+"p": "B03-F",
+"q": "7(b)",
+"m": 4,
+"t": "C4.T3",
+"k": "T",
+"s": "8.5",
+"x": "Show that the 2-D Fourier transform is linear.",
+"also": [
+"C7.T2"
+],
+"note": "Uses the 2-D DFT, which sits beyond 4.1–4.3."
+},
+{
+"p": "B03-F",
+"q": "7(c)",
+"m": 4,
+"t": "OFF",
+"k": "T",
+"s": "14.5",
+"x": "Fuzzy sets for intensity transformation."
+},
+{
+"p": "B03-F",
+"q": "8(a)",
+"m": 7,
+"t": "OFF",
+"k": "M",
+"s": "3.7",
+"x": "Camera geometry: focal length change and object displacement.",
+"note": "Not in the syllabus list."
+},
+{
+"p": "B03-F",
+"q": "8(b)",
+"m": 7,
+"t": "OFF",
+"k": "T",
+"s": "14.1",
+"x": "Pattern recognition approaches."
+},
+{
+"p": "B10-F",
+"q": "1(a)",
+"m": 6,
+"t": "C1.T5",
+"k": "T",
+"s": "1.3",
+"x": "Define DIP and describe its fundamental steps.",
+"also": [
+"C1.T1"
+]
+},
+{
+"p": "B10-F",
+"q": "1(b)",
+"m": 4,
+"t": "C2.T1",
+"k": "M",
+"s": "2.1",
+"x": "Retinal height of a 9 m object seen from 60 m."
+},
+{
+"p": "B10-F",
+"q": "1(c)",
+"m": 4,
+"t": "C2.T5",
+"k": "M",
+"s": "4.2",
+"x": "4-, 8- and m-paths from (1,1) to (3,3)."
+},
+{
+"p": "B10-F",
+"q": "2(a)",
+"m": 2,
+"t": "C2.T5",
+"k": "M",
+"s": "4.4",
+"x": "City-block distance and m-path length."
+},
+{
+"p": "B10-F",
+"q": "2(b)",
+"m": 4,
+"t": "C2.T4",
+"k": "T",
+"s": "3.2",
+"x": "Explain sampling and quantization."
+},
+{
+"p": "B10-F",
+"q": "2(c)",
+"m": 3,
+"t": "C2.T4",
+"k": "M",
+"s": "3.5",
+"x": "Image interpolation: nearest neighbour and bilinear."
+},
+{
+"p": "B10-F",
+"q": "2(d)",
+"m": 5,
+"t": "C3.T4",
+"k": "M",
+"s": "5.5",
+"x": "Gray-level slicing and bit-plane slicing of given pixels."
+},
+{
+"p": "B10-F",
+"q": "3(a)",
+"m": 5,
+"t": "C2.T5",
+"k": "T",
+"s": "4.1",
+"x": "Neighbours of a pixel and adjacency types."
+},
+{
+"p": "B10-F",
+"q": "3(b)",
+"m": 3,
+"t": "C3.T2",
+"k": "T",
+"s": "5.3",
+"x": "Log and power-law transformations.",
+"also": [
+"C3.T3"
+]
+},
+{
+"p": "B10-F",
+"q": "3(c)",
+"m": 6,
+"t": "C3.T5",
+"k": "M",
+"s": "6.4",
+"x": "Histogram equalization of an 8-level, 4096-pixel image."
+},
+{
+"p": "B10-F",
+"q": "4(a)",
+"m": 4,
+"t": "C3.T1",
+"k": "T",
+"s": "5.1",
+"x": "Image enhancement in the spatial domain."
+},
+{
+"p": "B10-F",
+"q": "4(b)",
+"m": 3,
+"t": "C3.SF0",
+"k": "T",
+"s": "7.1",
+"x": "What is spatial filtering? Neighbourhood operations."
+},
+{
+"p": "B10-F",
+"q": "4(c)",
+"m": 4,
+"t": "C4.T3",
+"k": "T",
+"s": "7.1",
+"x": "Convolution and the 1-D convolution theorem.",
+"also": [
+"C3.SF0"
+]
+},
+{
+"p": "B10-F",
+"q": "4(d)",
+"m": 3,
+"t": "C3.SF0",
+"k": "M",
+"s": "7.1",
+"x": "Correlation versus convolution with a numerical example."
+},
+{
+"p": "B10-F",
+"q": "5(a)",
+"m": 4,
+"t": "C3.SF3",
+"k": "T",
+"s": "7.4",
+"x": "Purpose of sharpening; first and second derivatives."
+},
+{
+"p": "B10-F",
+"q": "5(b)",
+"m": 4,
+"t": "C3.SF3",
+"k": "M",
+"s": "7.6",
+"x": "Laplacian output for the 25-sample strip."
+},
+{
+"p": "B10-F",
+"q": "5(c)",
+"m": 4,
+"t": "C7.T3",
+"k": "M",
+"s": "8.4",
+"x": "Compute a DFT and its inverse.",
+"note": "DFT is listed in Ch 7 T3 (7.6), not in Ch 4's 4.1–4.3."
+},
+{
+"p": "B10-F",
+"q": "5(d)",
+"m": 2,
+"t": "C10.T5",
+"k": "T",
+"s": "13.2",
+"x": "Local and adaptive thresholds.",
+"also": [
+"C10.T4"
+]
+},
+{
+"p": "B10-F",
+"q": "6(a)",
+"m": 3,
+"t": "C8.T1",
+"k": "T",
+"s": "11.2",
+"x": "General image compression system model."
+},
+{
+"p": "B10-F",
+"q": "6(b)",
+"m": 8,
+"t": "C8.T2",
+"k": "M",
+"s": "11.3",
+"x": "Huffman code, average length and entropy."
+},
+{
+"p": "B10-F",
+"q": "6(c)",
+"m": 3,
+"t": "C8.T5",
+"k": "T",
+"s": "11.4",
+"x": "Why is LZW coding popular?"
+},
+{
+"p": "B10-F",
+"q": "7(a)",
+"m": 2,
+"t": "C3.T5",
+"k": "T",
+"s": "6.1",
+"x": "Why is histogram equalization needed?"
+},
+{
+"p": "B10-F",
+"q": "7(b)",
+"m": 5,
+"t": "C3.T5",
+"k": "M",
+"s": "6.3",
+"x": "Prove that equalization gives a uniform PDF."
+},
+{
+"p": "B10-F",
+"q": "7(c)",
+"m": 5,
+"t": "C3.T5",
+"k": "M",
+"s": "6.4",
+"x": "Histogram equalization of a 2-bit image."
+},
+{
+"p": "B10-F",
+"q": "7(d)",
+"m": 2,
+"t": "C3.T6",
+"k": "T",
+"s": "6.5",
+"x": "Why is histogram matching needed?"
+},
+{
+"p": "B10-F",
+"q": "8(a)",
+"m": 6,
+"t": "C6.T2",
+"k": "T",
+"s": "10.3",
+"x": "RGB color model and the color cube."
+},
+{
+"p": "B10-F",
+"q": "8(b)",
+"m": 5,
+"t": "C6.T2",
+"k": "M",
+"s": "10.4",
+"x": "Convert a small 3-bit RGB image to CMY/CMYK."
+},
+{
+"p": "B10-F",
+"q": "8(c)",
+"m": 3,
+"t": "C6.T3",
+"k": "T",
+"s": "10.5",
+"x": "Why is the HSI model needed?"
+},
+{
+"p": "B11-M",
+"q": "Q1",
+"m": 3,
+"t": "C2.T5",
+"k": "M",
+"s": "4.3",
+"x": "Are subsets S1 and S2 4-, 8- or m-adjacent?"
+},
+{
+"p": "B11-M",
+"q": "Q2",
+"m": 2,
+"t": "C2.T4",
+"k": "M",
+"s": "3.3",
+"x": "Bits to store a 256×256 image with 32 levels."
+},
+{
+"p": "B11-M",
+"q": "Q3",
+"m": 5,
+"t": "C3.T5",
+"k": "M",
+"s": "6.4",
+"x": "Histogram equalization of an 8×8, 8-level image."
+},
+{
+"p": "B11-F",
+"q": "1(a)",
+"m": 7,
+"t": "C1.T5",
+"k": "T",
+"s": "1.3",
+"x": "Define DIP and explain its fundamental steps.",
+"also": [
+"C1.T1"
+]
+},
+{
+"p": "B11-F",
+"q": "1(b)",
+"m": 3,
+"t": "C2.T5",
+"k": "M",
+"s": "4.2",
+"x": "Paths from (1,1) to (3,3) for V = {1,2}."
+},
+{
+"p": "B11-F",
+"q": "1(c)",
+"m": 4,
+"t": "C2.T4",
+"k": "T",
+"s": "3.2",
+"x": "Sampling and quantization."
+},
+{
+"p": "B11-F",
+"q": "2(a)",
+"m": 3,
+"t": "C2.T4",
+"k": "M",
+"s": "3.3",
+"x": "Bits to store a 256×256 image with 16 levels."
+},
+{
+"p": "B11-F",
+"q": "2(b)",
+"m": 5,
+"t": "C2.T5",
+"k": "T",
+"s": "4.1",
+"x": "Neighbours and adjacency (4, 8, m)."
+},
+{
+"p": "B11-F",
+"q": "2(c)",
+"m": 3,
+"t": "C2.T5",
+"k": "T",
+"s": "4.5",
+"x": "Disjoint regions, foreground and background."
+},
+{
+"p": "B11-F",
+"q": "2(d)",
+"m": 3,
+"t": "C2.T5",
+"k": "M",
+"s": "4.4",
+"x": "City-block distance and m-path length."
+},
+{
+"p": "B11-F",
+"q": "3(a)",
+"m": 3,
+"t": "C2.T1",
+"k": "T",
+"s": "2.2",
+"x": "Brightness adaptation."
+},
+{
+"p": "B11-F",
+"q": "3(b)",
+"m": 3,
+"t": "C3.T2",
+"k": "T",
+"s": "5.3",
+"x": "Log and power-law transformations.",
+"also": [
+"C3.T3"
+]
+},
+{
+"p": "B11-F",
+"q": "3(c)",
+"m": 3,
+"t": "C3.T4",
+"k": "T",
+"s": "5.4",
+"x": "Contrast stretching and thresholding with an example."
+},
+{
+"p": "B11-F",
+"q": "3(d)",
+"m": 5,
+"t": "C3.T5",
+"k": "M",
+"s": "6.4",
+"x": "Histogram equalization of an 8-level image (data sums to 4098)."
+},
+{
+"p": "B11-F",
+"q": "4(a)",
+"m": 3,
+"t": "C10.T1",
+"k": "T",
+"s": "13.1",
+"x": "Segmentation and detection of discontinuities."
+},
+{
+"p": "B11-F",
+"q": "4(b)",
+"m": 11,
+"t": "C10.T5",
+"k": "M",
+"s": "13.4",
+"x": "Region growing and split-and-merge on a 6×6 image."
+},
+{
+"p": "B11-F",
+"q": "5(a)",
+"m": 5,
+"t": "C3.SF3",
+"k": "M",
+"s": "7.6",
+"x": "Laplacian filter and strip output."
+},
+{
+"p": "B11-F",
+"q": "5(b)",
+"m": 4,
+"t": "C3.SF1",
+"k": "M",
+"s": "7.2",
+"x": "Smoothing filters with a numerical block."
+},
+{
+"p": "B11-F",
+"q": "5(c)",
+"m": 5,
+"t": "C9.T2",
+"k": "T",
+"s": "12.2",
+"x": "Erosion and dilation.",
+"also": [
+"C9.T3"
+]
+},
+{
+"p": "B11-F",
+"q": "6(a)",
+"m": 6,
+"t": "C3.SF3",
+"k": "M",
+"s": "7.5",
+"x": "Apply first and second derivatives to the image strip."
+},
+{
+"p": "B11-F",
+"q": "6(b)",
+"m": 4,
+"t": "C5.T3",
+"k": "T",
+"s": "9.2",
+"x": "Noise probability density models."
+},
+{
+"p": "B11-F",
+"q": "6(c)",
+"m": 4,
+"t": "OFF",
+"k": "T",
+"s": "14.6",
+"x": "Applications of artificial neural networks."
+},
+{
+"p": "B11-F",
+"q": "7(a)",
+"m": 3,
+"t": "C6.T1",
+"k": "T",
+"s": "10.1",
+"x": "Qualities of chromatic light."
+},
+{
+"p": "B11-F",
+"q": "7(b)",
+"m": 4,
+"t": "C6.T1",
+"k": "T",
+"s": "10.7",
+"x": "CIE chromaticity diagram."
+},
+{
+"p": "B11-F",
+"q": "7(c)",
+"m": 3,
+"t": "C8.X",
+"k": "T",
+"s": "11.5",
+"x": "JPEG block diagram.",
+"also": [
+"C7.T3"
+],
+"note": "JPEG (8.9) is not in the listed Ch 8 topics; its DCT is in Ch 7 T3."
+},
+{
+"p": "B11-F",
+"q": "7(d)",
+"m": 4,
+"t": "C6.T3",
+"k": "T",
+"s": "10.5",
+"x": "HSI model and RGB→HSI computation."
+},
+{
+"p": "B11-F",
+"q": "8(a)",
+"m": 4,
+"t": "C2.T1",
+"k": "M",
+"s": "2.1",
+"x": "Retinal image height (10 m at 75 m)."
+},
+{
+"p": "B11-F",
+"q": "8(b)",
+"m": 4,
+"t": "C2.T1",
+"k": "M",
+"s": "2.1",
+"x": "Retinal image size, second variant."
+},
+{
+"p": "B11-F",
+"q": "8(c)",
+"m": 3,
+"t": "C6.T1",
+"k": "T",
+"s": "10.2",
+"x": "How we perceive color from reflected light."
+},
+{
+"p": "B11-F",
+"q": "8(d)",
+"m": 3,
+"t": "C2.T4",
+"k": "M",
+"s": "3.3",
+"x": "Bits for an image with 32 levels; photon energy.",
+"also": [
+"C2.T2"
+]
+},
+{
+"p": "B12-M",
+"q": "1(a)",
+"m": 3,
+"t": "C1.T1",
+"k": "T",
+"s": "1.1",
+"x": "Define a digital image; enhancement versus restoration.",
+"also": [
+"C5.T1"
+]
+},
+{
+"p": "B12-M",
+"q": "1(b)",
+"m": 4,
+"t": "C2.T4",
+"k": "T",
+"s": "3.2",
+"x": "Sampling and quantization."
+},
+{
+"p": "B12-M",
+"q": "1(c)",
+"m": 3,
+"t": "C2.T5",
+"k": "T",
+"s": "4.5",
+"x": "Disjoint regions and foreground/background."
+},
+{
+"p": "B12-F",
+"q": "1(a)",
+"m": 4,
+"t": "C1.T1",
+"k": "T",
+"s": "1.1",
+"x": "Define digital image and DIP."
+},
+{
+"p": "B12-F",
+"q": "1(b)",
+"m": 3,
+"t": "C1.T1",
+"k": "T",
+"s": "1.2",
+"x": "Three levels of image processing."
+},
+{
+"p": "B12-F",
+"q": "1(c)",
+"m": 4,
+"t": "C2.T3",
+"k": "T",
+"s": "3.1",
+"x": "Image formation model."
+},
+{
+"p": "B12-F",
+"q": "1(d)",
+"m": 1,
+"t": "C1.T1",
+"k": "T",
+"s": "1.2",
+"x": "Which step assigns a label from descriptors? (recognition)"
+},
+{
+"p": "B12-F",
+"q": "1(e)",
+"m": 2,
+"t": "C2.T4",
+"k": "M",
+"s": "3.3",
+"x": "Bits to store a 128×256 image with 64 levels."
+},
+{
+"p": "B12-F",
+"q": "2(a)",
+"m": 5,
+"t": "C1.T3",
+"k": "T",
+"s": "2.3",
+"x": "Applications of gamma-ray and X-ray imaging."
+},
+{
+"p": "B12-F",
+"q": "2(b)",
+"m": 4,
+"t": "C5.T4",
+"k": "T",
+"s": "9.1",
+"x": "Restoration and the arithmetic mean filter."
+},
+{
+"p": "B12-F",
+"q": "2(c)",
+"m": 1,
+"t": "C6.T2",
+"k": "T",
+"s": "10.3",
+"x": "How many gray shades in an 8-bit RGB image?"
+},
+{
+"p": "B12-F",
+"q": "2(d)",
+"m": 1,
+"t": "C2.T2",
+"k": "T",
+"s": "2.3",
+"x": "Wavelength range of the visible spectrum."
+},
+{
+"p": "B12-F",
+"q": "2(e)",
+"m": 1,
+"t": "C2.T2",
+"k": "T",
+"s": "2.3",
+"x": "Name for total energy from a light source (radiance)."
+},
+{
+"p": "B12-F",
+"q": "2(f)",
+"m": 2,
+"t": "C2.T2",
+"k": "T",
+"s": "2.3",
+"x": "Two ways of expressing the EM spectrum."
+},
+{
+"p": "B12-F",
+"q": "3(a)",
+"m": 3,
+"t": "C2.T1",
+"k": "T",
+"s": "2.2",
+"x": "Brightness adaptation."
+},
+{
+"p": "B12-F",
+"q": "3(b)",
+"m": 3,
+"t": "C3.T2",
+"k": "T",
+"s": "5.3",
+"x": "Log and power-law transformations.",
+"also": [
+"C3.T3"
+]
+},
+{
+"p": "B12-F",
+"q": "3(c)",
+"m": 3,
+"t": "C3.T4",
+"k": "T",
+"s": "5.4",
+"x": "Contrast stretching and thresholding."
+},
+{
+"p": "B12-F",
+"q": "3(d)",
+"m": 5,
+"t": "C3.T5",
+"k": "M",
+"s": "6.4",
+"x": "Histogram equalization of an 8-level image (data sums to 4098)."
+},
+{
+"p": "B12-F",
+"q": "4(a)",
+"m": 3,
+"t": "C3.SF0",
+"k": "T",
+"s": "7.1",
+"x": "What is spatial filtering?"
+},
+{
+"p": "B12-F",
+"q": "4(b)",
+"m": 5,
+"t": "C7.T3",
+"k": "M",
+"s": "8.4",
+"x": "Compute a DFT and IDFT.",
+"note": "DFT is listed in Ch 7 T3 (7.6)."
+},
+{
+"p": "B12-F",
+"q": "4(c)",
+"m": 3,
+"t": "C3.SF3",
+"k": "T",
+"s": "7.4",
+"x": "Sharpening: purpose and link to frequency."
+},
+{
+"p": "B12-F",
+"q": "4(d)",
+"m": 3,
+"t": "C3.SF2",
+"k": "M",
+"s": "7.3",
+"x": "Median filter on a 3×3 block."
+},
+{
+"p": "B12-F",
+"q": "5(a)",
+"m": 3,
+"t": "C2.T4",
+"k": "T",
+"s": "3.4",
+"x": "Spatial and intensity resolution."
+},
+{
+"p": "B12-F",
+"q": "5(b)",
+"m": 6,
+"t": "C3.T3",
+"k": "T",
+"s": "5.3",
+"x": "Power-law expression and gamma correction."
+},
+{
+"p": "B12-F",
+"q": "5(c)",
+"m": 5,
+"t": "C3.T4",
+"k": "M",
+"s": "5.5",
+"x": "Gray-level and bit-plane slicing."
+},
+{
+"p": "B12-F",
+"q": "6(a)",
+"m": 3,
+"t": "C3.SF1",
+"k": "M",
+"s": "7.2",
+"x": "Averaging and weighted-average smoothing."
+},
+{
+"p": "B12-F",
+"q": "6(b)",
+"m": 2,
+"t": "C2.T6",
+"k": "T",
+"s": "9.3",
+"x": "Noise reduction by image averaging.",
+"also": [
+"C5.T1"
+]
+},
+{
+"p": "B12-F",
+"q": "6(c)",
+"m": 5,
+"t": "C5.T3",
+"k": "T",
+"s": "9.2",
+"x": "Rayleigh, uniform and impulse noise models.",
+"note": "Rayleigh is not in the listed Ch 5 topics."
+},
+{
+"p": "B12-F",
+"q": "6(d)",
+"m": 4,
+"t": "C5.T5",
+"k": "T",
+"s": "9.4",
+"x": "Spatial filters for noise removal."
+},
+{
+"p": "B12-F",
+"q": "7(a)",
+"m": 7,
+"t": "C3.SF3",
+"k": "M",
+"s": "7.6",
+"x": "Laplacian output for three image strips."
+},
+{
+"p": "B12-F",
+"q": "7(b)",
+"m": 3,
+"t": "C3.SF3",
+"k": "T",
+"s": "7.5",
+"x": "First versus second derivatives."
+},
+{
+"p": "B12-F",
+"q": "7(c)",
+"m": 4,
+"t": "C5.T6",
+"k": "T",
+"s": "7.7",
+"x": "Adaptive filter switching logic."
+},
+{
+"p": "B12-F",
+"q": "8(a)",
+"m": 7,
+"t": "OFF",
+"k": "T",
+"s": "14.7",
+"x": "Layers of a convolutional neural network."
+},
+{
+"p": "B12-F",
+"q": "8(b)",
+"m": 3,
+"t": "OFF",
+"k": "M",
+"s": "14.8",
+"x": "Output size of a convolution layer (64×64)."
+},
+{
+"p": "B12-F",
+"q": "8(c)",
+"m": 4,
+"t": "OFF",
+"k": "T",
+"s": "14.9",
+"x": "ReLU, sigmoid and tanh."
+},
+{
+"p": "B13-M",
+"q": "1(a)",
+"m": 3,
+"t": "C1.T1",
+"k": "T",
+"s": "1.1",
+"x": "Digital image; image processing versus image analysis."
+},
+{
+"p": "B13-M",
+"q": "1(b)",
+"m": 4,
+"t": "C1.T5",
+"k": "T",
+"s": "1.3",
+"x": "Fundamental steps in DIP."
+},
+{
+"p": "B13-M",
+"q": "1(c)",
+"m": 3,
+"t": "C1.T6",
+"k": "T",
+"s": "1.4",
+"x": "Components of an image processing system."
+},
+{
+"p": "B13-M",
+"q": "2(a)",
+"m": 2,
+"t": "C2.T3",
+"k": "T",
+"s": "3.1",
+"x": "Image formation model."
+},
+{
+"p": "B13-M",
+"q": "2(b)",
+"m": 4,
+"t": "C2.T4",
+"k": "M",
+"s": "3.3",
+"x": "Sampling vs quantization; bits for 512×512, 8 bpp."
+},
+{
+"p": "B13-M",
+"q": "2(c)",
+"m": 4,
+"t": "C2.T5",
+"k": "T",
+"s": "4.1",
+"x": "Neighbours and adjacency."
+}
+];
+
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const TIERS = {VH:"Very high",H:"High",M:"Medium",L:"Low"};
+const TORDER = {VH:0,H:1,M:2,L:3};
+const CHTIER = {C1:"H",C2:"VH",C3:"VH",C5:"M",C6:"H",C9:"M",C10:"H",C4:"M",C7:"M",C8:"H"};
+const EXTRA = {"C8.X":{id:"C8.X",t:"Outside the listed Ch 8 topics (JPEG, wavelet coding)",ch:"C8"},
+               "OFF":{id:"OFF",t:"Not in the current syllabus (pattern recognition, ANN/CNN, fuzzy sets, camera geometry)",ch:"OFF"}};
+const TOPIC = {}; const CHOF = {};
+CH.forEach(c => c.topics.forEach(t => { TOPIC[t.id] = t; CHOF[t.id] = c.id; }));
+Object.values(EXTRA).forEach(t => { TOPIC[t.id] = t; CHOF[t.id] = t.ch; });
+const chById = Object.fromEntries(CH.map(c => [c.id, c]));
+const chName = id => id === "OFF" ? "Off syllabus" : "Ch " + chById[id].n;
+const key = p => p.p + " " + p.q;
+PARTS.forEach(p => { p.c = CHOF[p.t]; p.key = key(p); });
+
+/* repeat groups: same manual section asked in 2+ parts */
+const bySec = {};
+PARTS.forEach(p => (bySec[p.s] = bySec[p.s] || []).push(p));
+const SECNAME = {"1.1": "Definitions: Image, Digital Image, Pixel, Resolution and DIP", "1.2": "Levels of Image Processing; Image Processing vs Image Analysis vs Computer Vision", "1.3": "Fundamental Steps of Digital Image Processing", "1.4": "Components of a General-Purpose DIP System", "1.5": "Categories of Digital Storage", "1.6": "Image Enhancement vs Image Restoration", "2.1": "Human Eye and Retinal Image Height", "2.2": "Brightness Adaptation, Brightness Discrimination and Weber Ratio", "2.3": "Electromagnetic Spectrum: Gamma/X-ray Applications and Short Questions", "3.1": "Simple Image Formation Model", "3.2": "Sampling and Quantization", "3.3": "Number of Bits to Store a Digital Image", "3.4": "Spatial and Intensity Resolution", "3.5": "Image Interpolation: Nearest Neighbor and Bilinear", "3.6": "Minimum Sampling Rate for a Chalkboard (Checkerboard) Image", "3.7": "Effect of Camera Focal Length Change and Camera Displacement", "4.1": "Neighbors, Adjacency, Connectivity, Regions and Boundaries", "4.2": "Adjacency and Paths Between (1,1) and (3,3)", "4.3": "Adjacency of Two Subsets S1 and S2", "4.4": "Distance Measures and m-Path Length", "4.5": "Disjoint Regions, Foreground and Background", "5.1": "Objectives and Categories of Image Enhancement", "5.2": "Point Processing, Negative Image and Thresholding", "5.3": "Logarithmic and Power-Law (Gamma) Transformations; Gamma Correction", "5.4": "Contrast Stretching and Thresholding with Example", "5.5": "Gray-Level Slicing and Bit-Plane Slicing; Bit-Plane Example", "6.1": "Histogram, Need for Equalization, Contrast Stretching vs Equalization", "6.2": "Identifying the Image Type from Histograms", "6.3": "Proof: Histogram Equalization Gives a Uniform PDF", "6.4": "Numerical Problems: Histogram Equalization", "6.5": "When is Histogram Matching Needed Instead of Equalization?", "7.1": "Spatial Filtering, Correlation and Convolution", "7.2": "Smoothing Spatial Filtering: Averaging and Weighted Averaging", "7.3": "Median Filtering", "7.4": "Sharpening Filters: Applications; Frequency Behavior", "7.5": "First and Second Derivatives: Formulas, Comparison, Application to an Image Strip", "7.6": "Laplacian Filter: Explanation, Applications, Sharpening and Strip Output", "7.7": "Adaptive Filters: Switching Between Smoothing and Sharpening", "8.1": "Complex Numbers and Polar Representation", "8.2": "Fourier Series, Impulse and Sifting Property", "8.3": "Fourier Transform of a Rectangular (Box) Function", "8.4": "DFT and IDFT: Definition and Why They Are Used", "8.5": "Linearity of the 2-D Continuous and Discrete Fourier Transform", "9.1": "Image Restoration and the Arithmetic Mean Filter", "9.2": "Noise Models (Gaussian, Rayleigh, Erlang, Exponential, Uniform, Impulse)", "9.3": "Image Averaging for Noise Reduction (Binary Operation)", "9.4": "Noise Removal by Spatial-Domain Filtering", "10.1": "Qualities of a Chromatic Light Source; Brightness, Hue, Saturation, Chromaticity", "10.2": "How Color is Sensed by Reflected Light", "10.3": "RGB Color Model; Number of Gray Shades", "10.4": "RGB to CMYK Conversion (Tiny 3-bit Image)", "10.5": "HSI Color Model and RGB ↔ HSI Conversion", "10.6": "Pseudocolor Image Processing", "10.7": "CIE Chromaticity Diagram", "11.1": "Data Compression, Types, Redundancies and the Source Encoder", "11.2": "General Image Compression System Model", "11.3": "Huffman Coding with Example", "11.4": "Popularity of LZW Coding", "11.5": "JPEG Encoder and Decoder Block Diagram", "11.6": "Wavelet-Based Image Compression and Decompression", "12.1": "Structuring Element; Hit, Fit and Miss", "12.2": "Erosion and Dilation", "12.3": "Opening and Closing", "13.1": "Segmentation and the Three Basic Discontinuities", "13.2": "Global, Local and Adaptive Threshold", "13.3": "Edge and Properties of the Second Derivative Around an Edge", "13.4": "Region Growing and Split-and-Merge Segmentation", "14.1": "Pattern Recognition, Pattern Association and Classification Approaches", "14.2": "Block Diagram of a Pattern Recognition System", "14.3": "Classifier Design and Representation", "14.4": "Two Types of Feature Extraction Methods", "14.5": "Fuzzy Sets and Applications to Intensity Transformation", "14.6": "Applications of Artificial Neural Networks in Image Processing", "14.7": "Convolutional Neural Network: Layers", "14.8": "Output Size of a Convolution Layer", "14.9": "Comparison of ReLU, Sigmoid and Tanh", "15.1": "Practice 1 – Sobel Edge Detection (Numerical)", "15.3": "Practice 3 – Unsharp Masking and High-Boost Filtering", "15.4": "Practice 4 – Histogram Matching (Specification) Numerical", "15.5": "Practice 5 – Iterative Global Thresholding", "15.6": "Practice 6 – Boundary Extraction Using Morphology", "15.7": "Practice 7 – 2 × 2 Two-Dimensional DFT", "15.8": "Practice 8 – Run-Length Coding and Compression Ratio", "15.9": "Practice 9 – Degradation Model, Inverse Filter and Wiener Filter", "15.2": "Practice 2 – Frequency-Domain Filtering"};
+const GROUPS = Object.entries(bySec).filter(([s, a]) => a.length > 1).map(([s, a]) => ({s, name: SECNAME[s] || ("Manual §" + s), parts: a, t: a[0].t})).sort((a, b) => b.parts.length - a.parts.length);
+const REP = new Set(GROUPS.flatMap(g => g.parts.map(p => p.key)));
+
+/* stats */
+function stat(list){ return {n:list.length, m:list.reduce((a,p)=>a+p.m,0), papers:new Set(list.map(p=>p.p)).size, T:list.filter(p=>p.k==="T").length, M:list.filter(p=>p.k==="M").length}; }
+const chStat = Object.fromEntries([...CH.map(c=>c.id),"OFF"].map(id => [id, stat(PARTS.filter(p=>p.c===id))]));
+const tpStat = Object.fromEntries(Object.keys(TOPIC).map(id => [id, stat(PARTS.filter(p=>p.t===id))]));
+
+/* ---------- progress store ---------- */
+let S = {};
+try { S = JSON.parse(localStorage.getItem("dipguide.v1") || "{}") || {}; } catch(e) { S = {}; }
+let dbDoc = null, saving = false, pending = false, timer = 0;
+const listeners = [];
+function isOn(k){ return !!S[k]; }
+function setOn(k, v){ if (v) S[k] = 1; else delete S[k];
+  try { localStorage.setItem("dipguide.v1", JSON.stringify(S)); } catch(e) {}
+  clearTimeout(timer); timer = setTimeout(pushRemote, 700); refreshProgress(); }
+async function pushRemote(){ if (!dbDoc) return; if (saving) { pending = true; return; }
+  saving = true; try { await dbDoc.set({done: S, at: Date.now()}); } catch(e) {} saving = false;
+  if (pending) { pending = false; pushRemote(); } }
+function ck(k, text, extra){ const on = isOn(k);
+  return `<label class="ck${on?" done":""}"><input type="checkbox" data-k="${esc(k)}"${on?" checked":""}><span>${extra||""}${esc(text)}</span></label>`; }
+document.addEventListener("change", e => { const t = e.target; if (t.matches("input[data-k]")) {
+  setOn(t.dataset.k, t.checked); t.closest("label")?.classList.toggle("done", t.checked);
+  document.querySelectorAll(`input[data-k="${CSS.escape(t.dataset.k)}"]`).forEach(x => { x.checked = t.checked; x.closest("label")?.classList.toggle("done", t.checked); });
+  if (t.closest("#bank") && $("fOpen").checked) renderBank(); } });
+
+/* ---------- tooltip ---------- */
+const tip = $("tip");
+document.addEventListener("pointerover", e => { const el = e.target.closest("[data-tip]"); if (!el) { tip.style.display = "none"; return; } tip.textContent = el.dataset.tip; tip.style.display = "block"; });
+document.addEventListener("pointermove", e => { if (tip.style.display === "block") { const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8); tip.style.left = x + "px"; tip.style.top = (e.clientY + 16) + "px"; } });
+document.addEventListener("pointerleave", () => tip.style.display = "none");
+
+/* ---------- hero ---------- */
+const total = PARTS.length, marks = PARTS.reduce((a,p)=>a+p.m,0), nMath = PARTS.filter(p=>p.k==="M").length;
+$("figs").innerHTML = [[PAPERS.length,"past papers"],[total,"question parts"],[marks,"marks in total"],[nMath,"math parts"],[chStat.OFF.n,"off syllabus"]].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join("");
+const order = [...CH.map(c=>c.id),"OFF"];
+const maxCh = Math.max(...order.map(id=>chStat[id].n));
+function stackRow(label, a, b, max, tipText){ return `<div class="bar" data-tip="${esc(tipText)}"><span class="lab">${esc(label)}</span><div class="track">${a?`<div class="seg t" style="width:${a/max*100}%"></div>`:""}${b?`<div class="seg mm" style="width:${b/max*100}%"></div>`:""}</div><span class="val">${a+b}</span></div>`; }
+$("heroBars").innerHTML = [...order].sort((x,y)=>chStat[y].n-chStat[x].n).map(id => { const s = chStat[id]; const nm = id==="OFF" ? "Off syllabus" : `Ch ${chById[id].n} ${chById[id].short}`;
+  return stackRow(nm, s.T, s.M, maxCh, `${nm}: ${s.n} parts (${s.T} theory, ${s.M} math), ${s.m} marks, ${s.papers} papers`); }).join("");
+
+/* ---------- overview ---------- */
+$("tmBars").innerHTML = order.filter(id=>chStat[id].n).map(id => { const s = chStat[id]; const nm = id==="OFF" ? "Off syllabus" : `Ch ${chById[id].n} ${chById[id].short}`;
+  const a = Math.round(s.T/s.n*100), b = 100 - a;
+  return `<div class="bar" data-tip="${esc(`${nm}: ${s.T} theory and ${s.M} math parts`)}"><span class="lab">${esc(nm)}</span><div class="track">${s.T?`<div class="seg t" style="width:${a}%"></div>`:""}${s.M?`<div class="seg mm" style="width:${b}%"></div>`:""}</div><span class="val">${b}%</span></div>`; }).join("") + `<p class="note">Right column: share of math.</p>`;
+const topT = Object.keys(TOPIC).filter(id=>tpStat[id].n).sort((a,b)=>tpStat[b].n-tpStat[a].n||tpStat[b].m-tpStat[a].m).slice(0,15);
+const maxT = tpStat[topT[0]].n;
+$("topBars").innerHTML = topT.map(id => { const s = tpStat[id], t = TOPIC[id]; const nm = (id==="OFF"?"":chName(CHOF[id])+" · ") + t.t;
+  return `<div class="bar" data-tip="${esc(`${nm}: ${s.n} parts, ${s.m} marks, ${s.papers} papers`)}"><span class="lab">${esc(nm)}</span><div class="track"><div class="seg one" style="width:${s.n/maxT*100}%"></div></div><span class="val">${s.n}</span></div>`; }).join("");
+/* heatmap */
+const heatMax = Math.max(...PAPERS.flatMap(pp => order.map(c => PARTS.filter(p=>p.p===pp.id&&p.c===c).length)));
+
+$("heat").innerHTML = `<thead><tr><th class="row">Paper</th>${order.map(c=>`<th>${c==="OFF"?"Off":"Ch "+chById[c].n}</th>`).join("")}<th>All</th></tr></thead><tbody>` +
+  PAPERS.map(pp => `<tr><th class="row">${esc(pp.label)}</th>${order.map(c => { const n = PARTS.filter(p=>p.p===pp.id&&p.c===c).length; const lvl = n ? Math.max(1, Math.round(n/heatMax*7)) : 0;
+   return `<td class="q${lvl}" data-tip="${esc(`${pp.label}, ${c==="OFF"?"off syllabus":"Chapter "+chById[c].n}: ${n} parts`)}">${n||""}</td>`; }).join("")}<td><b>${PARTS.filter(p=>p.p===pp.id).length}</b></td></tr>`).join("") + "</tbody>";
+/* tier legend */
+$("tierLegend").innerHTML = Object.entries(TIERS).map(([k,v])=>`<span class="tier ${k}">${v}</span>`).join("");
+/* repeated bars */
+const topG = GROUPS.slice(0, 12), maxG = topG[0].parts.length;
+$("repBars").innerHTML = topG.map(g => `<div class="bar" data-tip="${esc(g.name+": "+g.parts.map(p=>p.key).join(", "))}"><span class="lab">${esc(g.name)}</span><div class="track"><div class="seg one" style="width:${g.parts.length/maxG*100}%"></div></div><span class="val">${g.parts.length}</span></div>`).join("");
+
+/* dependency diagram */
+const layer = {};
+CH.forEach(c => { layer[c.id] = c.deps.length ? 1 + Math.max(...c.deps.map(d => layer[d])) : 0; });
+const svg = $("dep");
+function drawDep(){ const W = svg.clientWidth || 500; const L = Math.max(...Object.values(layer)) + 1;
+  const rows = [...Array(L)].map((_, i) => CH.filter(c => layer[c.id] === i));
+  const nh = 54, gap = 34, H = L * nh + (L - 1) * gap + 4; svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H);
+  const pos = {};
+  rows.forEach((r, i) => { const w = Math.min(190, (W - 12 * (r.length - 1)) / r.length); const tot = r.length * w + (r.length - 1) * 12; let x = (W - tot) / 2;
+    r.forEach(c => { pos[c.id] = {x, y: 2 + i * (nh + gap), w}; x += w + 12; }); });
+  let s = `<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--muted)"/></marker></defs>`;
+  CH.forEach(c => c.deps.forEach(d => { const a = pos[d], b = pos[c.id]; const x1 = a.x + a.w/2, y1 = a.y + nh, x2 = b.x + b.w/2, y2 = b.y; const my = (y1 + y2) / 2;
+    s += `<path d="M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2 - 2}" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#ah)"/>`; }));
+  CH.forEach((c, i) => { const p = pos[c.id], t = CHTIER[c.id]; const st = chStat[c.id];
+    s += `<g data-tip="${esc(`Step ${i+1}: Chapter ${c.n} ${c.name}. ${st.n} past parts. Estimated priority: ${TIERS[t]}.`)}"><rect x="${p.x}" y="${p.y}" width="${p.w}" height="${nh}" rx="10" fill="var(--bg)" stroke="var(--${t.toLowerCase()})" stroke-width="3"/>
+    <circle cx="${p.x+18}" cy="${p.y+nh/2}" r="11" fill="var(--${t.toLowerCase()})"/><text x="${p.x+18}" y="${p.y+nh/2+4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="${t==="VH"||t==="H"?"var(--bg)":"var(--ink)"}">${i+1}</text>
+    <text x="${p.x+36}" y="${p.y+22}" font-size="14" font-weight="700" fill="var(--ink)">Ch ${c.n}</text>
+    <text x="${p.x+36}" y="${p.y+40}" font-size="13" fill="var(--muted)">${esc(p.w > 150 ? c.short + " · " + st.n : String(st.n))}</text></g>`; });
+  svg.innerHTML = s; }
+const depObs = new ResizeObserver(drawDep); depObs.observe(svg);
+
+/* ---------- chapters ---------- */
+let curCh = "C1";
+function partLine(p){ return `<li>${ck("pq:"+p.key, "", `<b>${esc(p.key)}</b> [${p.m}] ${esc(p.x)} <span class="pill ${p.k==="M"?"math":"th"}">${p.k==="M"?"Math":"Theory"}</span>${p.note?` <span class="note">${esc(p.note)}</span>`:""}`)}</li>`; }
+function renderCh(){ const c = chById[curCh]; const st = chStat[c.id];
+  $("chPick").innerHTML = CH.map((x,i) => `<button data-ch="${x.id}" class="${x.id===curCh?"on":""}" aria-pressed="${x.id===curCh}">${i+1}. Ch ${x.n}</button>`).join("");
+  const idx = CH.indexOf(c);
+  const seen = PARTS.filter(p => (p.also||[]).some(a => CHOF[a] === c.id) && p.c !== c.id);
+  $("chBody").innerHTML = `<div class="grid2" style="margin-top:14px"><div><h2>Chapter ${c.n}: ${esc(c.name)}</h2>
+   <p>${esc(c.order)}</p><p class="small muted">Builds on: ${c.deps.length ? c.deps.map(d=>"Ch "+chById[d].n).join(", ") : "nothing"}. Next: ${idx < CH.length-1 ? "Ch "+CH[idx+1].n : "full papers"}.</p>
+   <div class="row"><span class="tier ${CHTIER[c.id]}">${TIERS[CHTIER[c.id]]} (estimated)</span><span class="pill">${st.n} past parts · ${st.m} marks · ${st.T} theory / ${st.M} math</span></div></div>
+   <div class="card"><h3>Chapter checklist</h3>${c.check.map((t,i)=>ck(`ck:${c.id}:${i}`, t)).join("")}</div></div>` +
+   c.topics.map(t => { const ps = PARTS.filter(p => p.t === t.id); const ts = tpStat[t.id]; const rel = PARTS.filter(p => (p.also||[]).includes(t.id));
+    return `<div class="topic"><div class="row" style="justify-content:space-between"><h3>${esc(t.t)}</h3><span class="row"><span class="tier ${t.tier}">${TIERS[t.tier]}</span><span class="pill">${ts.n} past part${ts.n===1?"":"s"}</span></span></div>
+     <ul>${t.pts.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+     ${t.f ? `<div>${t.f.map(x=>`<span class="formula">${esc(x)}</span>`).join("")}</div>` : ""}
+     ${ps.length ? `<ul class="pq">${ps.map(partLine).join("")}</ul>` : `<p class="note">No past question yet on this topic.</p>`}
+     ${rel.length ? `<p class="note">Also touched by: ${rel.map(p=>esc(p.key)).join(", ")}.</p>` : ""}
+     ${ck("tp:"+t.id, "I have studied this topic")}</div>`; }).join("") +
+   (c.id === "C8" ? `<div class="topic"><h3>Asked but outside the listed Ch 8 topics</h3><ul class="pq">${PARTS.filter(p=>p.t==="C8.X").map(partLine).join("")}</ul></div>` : "");
+}
+$("chPick").addEventListener("click", e => { const b = e.target.closest("button[data-ch]"); if (b) { curCh = b.dataset.ch; renderCh(); } });
+
+/* ---------- math ---------- */
+const maxM = Math.max(...MATH.map(m=>m.parts.length));
+$("mathBars").innerHTML = `<div class="legend">${Object.entries(TIERS).map(([k,v])=>`<span class="tier ${k}">${v}</span>`).join("")}</div>` + MATH.map(m => `<div class="bar" data-tip="${esc(m.name+": "+m.parts.join(", "))}"><span class="lab">${esc(m.name)}</span><div class="track"><div class="seg" style="background:var(--${m.prio.toLowerCase()});width:${m.parts.length/maxM*100}%;border-radius:4px"></div></div><span class="val">${m.parts.length}</span></div>`).join("");
+$("mathNew").innerHTML = MATH_NEW.map(x => `<li><b>${esc(x.t)}</b> (${chName(CHOF[x.ch])}). ${esc(x.why)}</li>`).join("");
+$("mathCards").innerHTML = MATH.map(m => `<article class="mcard"><div class="row" style="justify-content:space-between"><h3>${esc(m.name)}</h3><span class="tier ${m.prio}">${TIERS[m.prio]}</span></div>
+ <p class="small muted">${m.ch==="OFF"?"Off syllabus":esc(chName(CHOF[m.ch])+" · "+TOPIC[m.ch].t)} · asked in ${m.parts.length}: ${m.parts.map(esc).join(", ")}</p>
+ <dl><dt>Formula</dt><dd><span class="formula">${esc(m.formula)}</span></dd>
+ <dt>Method</dt><dd><ol>${m.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol></dd>
+ <dt>Solved from the papers</dt><dd>${esc(m.ex)}</dd>
+ ${m.vary?`<dt>Variations</dt><dd>${esc(m.vary)}</dd>`:""}${m.tip?`<dt>Shortcut</dt><dd>${esc(m.tip)}</dd>`:""}${m.err?`<dt>Common mistake</dt><dd>${esc(m.err)}</dd>`:""}</dl>
+ ${ck("mt:"+m.id, "I can solve this type without notes")}</article>`).join("");
+$("corr").tBodies[0].innerHTML = CORR.map(c => `<tr><td>${esc(c.where)}</td><td>${esc(c.was)}</td><td>${esc(c.fix)}</td><td>${esc(c.kind)}</td></tr>`).join("");
+
+/* ---------- priorities ---------- */
+const allTopics = CH.flatMap(c => c.topics.map(t => ({...t, c: c.id})));
+function why(t){ const s = tpStat[t.id]; const recent = PARTS.filter(p=>p.t===t.id && /B1[0-3]/.test(p.p)).length;
+  if (!s.n) { const nm = MATH_NEW.find(x=>x.ch===t.id); return "No past question. " + (nm ? nm.why : t.tier==="M" ? "Listed topic that links to frequently asked ones." : "Listed, but short and descriptive."); }
+  return `${s.n} part${s.n>1?"s":""} in ${s.papers} paper${s.papers>1?"s":""}, ${recent} since 2022` + (s.M ? `; ${s.M} math` : "") + "."; }
+$("tierFigs").innerHTML = Object.entries(TIERS).map(([k,v]) => { const ts = allTopics.filter(t=>t.tier===k); const n = ts.reduce((a,t)=>a+tpStat[t.id].n,0);
+  return `<div><b>${ts.length}</b><span class="tier ${k}">${v}</span><span class="small muted" style="display:block">topics, ${n} past parts</span></div>`; }).join("");
+$("mustList").innerHTML = allTopics.filter(t=>t.tier==="VH").map(t=>`<li><b>${esc(chName(t.c))}</b> ${esc(t.t)}: ${tpStat[t.id].n} past parts.</li>`).join("");
+$("skipList").innerHTML = allTopics.filter(t=>!tpStat[t.id].n && t.tier!=="L").map(t=>`<li><b>${esc(chName(t.c))}</b> ${esc(t.t)}.</li>`).join("");
+function renderPr(){ const by = $("prSort").value, tf = $("prTier").value;
+  let ts = allTopics.filter(t => !tf || t.tier === tf);
+  if (by === "n") ts = [...ts].sort((a,b)=>tpStat[b.id].n-tpStat[a.id].n||tpStat[b.id].m-tpStat[a.id].m);
+  if (by === "tier") ts = [...ts].sort((a,b)=>TORDER[a.tier]-TORDER[b.tier]||tpStat[b.id].n-tpStat[a.id].n);
+  $("prTable").tBodies[0].innerHTML = ts.map(t => { const s = tpStat[t.id]; return `<tr><td>${esc(t.t)}</td><td>${esc(chName(t.c))}</td><td class="c"><b>${s.n}</b></td><td class="c">${s.m}</td><td class="c">${s.papers}</td><td><span class="tier ${t.tier}">${TIERS[t.tier]}</span></td><td class="small">${esc(why(t))}</td></tr>`; }).join(""); }
+$("prSort").addEventListener("change", renderPr); $("prTier").addEventListener("change", renderPr);
+
+/* ---------- question bank ---------- */
+$("fCh").innerHTML = `<option value="">All chapters</option>` + CH.map(c=>`<option value="${c.id}">Ch ${c.n} ${esc(c.short)}</option>`).join("") + `<option value="OFF">Off syllabus</option>`;
+$("fPa").innerHTML = `<option value="">All papers</option>` + PAPERS.map(p=>`<option value="${p.id}">${esc(p.label)}</option>`).join("");
+function fillTopics(){ const c = $("fCh").value; const ts = c ? (c==="OFF" ? [EXTRA.OFF] : [...chById[c].topics, ...(c==="C8"?[EXTRA["C8.X"]]:[])]) : [];
+  $("fTp").innerHTML = `<option value="">All topics</option>` + ts.map(t=>`<option value="${t.id}">${esc(t.t)}</option>`).join(""); $("fTp").disabled = !c; }
+function renderBank(){ const c = $("fCh").value, t = $("fTp").value, k = $("fTy").value, pa = $("fPa").value, rep = $("fRep").checked, open = $("fOpen").checked, q = $("fQ").value.trim().toLowerCase();
+  const rows = PARTS.filter(p => (!c || p.c === c) && (!t || p.t === t) && (!k || p.k === k) && (!pa || p.p === pa) && (!rep || REP.has(p.key)) && (!open || !isOn("pq:"+p.key)) && (!q || (p.x + " " + p.key + " " + TOPIC[p.t].t).toLowerCase().includes(q)));
+  $("bankCount").textContent = `${rows.length} of ${PARTS.length} parts shown · ${rows.reduce((a,p)=>a+p.m,0)} marks`;
+  $("bank").tBodies[0].innerHTML = rows.map(p => `<tr><td>${esc(PAPERS.find(x=>x.id===p.p).label)}</td><td><b>${esc(p.q)}</b></td><td class="c">${p.m}</td><td>${esc(p.x)}${p.note?`<br><span class="note">${esc(p.note)}</span>`:""}${REP.has(p.key)?` <span class="pill">Repeated</span>`:""}</td><td class="small">${esc(chName(p.c))} · ${esc(TOPIC[p.t].t)}${p.also?`<br><span class="note">Also: ${p.also.map(a=>esc(chName(CHOF[a])+" "+TOPIC[a].t)).join("; ")}</span>`:""}</td><td><span class="pill ${p.k==="M"?"math":"th"}">${p.k==="M"?"Math":"Theory"}</span></td><td>${ck("pq:"+p.key, "Solved")}</td></tr>`).join(""); }
+["fCh","fTp","fTy","fPa","fRep","fOpen"].forEach(id => $(id).addEventListener("change", () => { if (id==="fCh") fillTopics(); renderBank(); }));
+$("fQ").addEventListener("input", renderBank);
+$("repGroups").innerHTML = GROUPS.map(g => `<div class="card"><div class="row" style="justify-content:space-between"><h3>${esc(g.name)}</h3><span class="pill">${g.parts.length} times</span></div>
+ <p class="small muted">${esc(chName(CHOF[g.t]))} · ${esc(TOPIC[g.t].t)}</p><ul class="pq">${g.parts.map(p=>`<li><b>${esc(p.key)}</b> [${p.m}] ${esc(p.x)}</li>`).join("")}</ul></div>`).join("");
+
+/* ---------- roadmap ---------- */
+$("phases").innerHTML = ROADMAP.map((r,i) => `<div class="card"><p class="small muted">${esc(r.ph)}${r.ch.length?" · "+r.ch.map(c=>"Ch "+chById[c].n).join(", "):""}</p><h3>${esc(r.t)}</h3>
+ <div class="prog" style="grid-template-columns:minmax(0,1fr) 48px"><div class="meter"><i id="rm${i}" style="width:0"></i></div><b id="rm${i}n">0%</b></div>
+ ${r.items.map((t,j)=>ck(`rm:${i}:${j}`, t)).join("")}</div>`).join("");
+
+/* ---------- revision ---------- */
+$("fsheet").tBodies[0].innerHTML = allTopics.filter(t => t.f && (t.tier === "VH" || t.tier === "H")).map(t => `<tr><td>${esc(chName(t.c))} · ${esc(t.t)}</td><td>${t.f.map(x=>`<span class="formula">${esc(x)}</span>`).join("")}</td></tr>`).join("");
+const LAST = ["Redo the five equalization numericals from memory","Redo the three Laplacian strips","Redo paths, adjacency and distances on the 3×3 matrix","Redo retinal size and storage bits","Write every intensity transform with its graph","Write the HSI and CMYK formulas and convert one pixel","Draw the DIP steps diagram and the compression model","Revise the six corrections on the Math tab","Read every Very high topic's points once more","Do one Huffman code and one region growing"];
+$("lastList").innerHTML = LAST.map((t,i)=>ck("ls:"+i, t)).join("");
+
+/* ---------- progress ---------- */
+function chKeys(id){ const c = chById[id]; return [...c.check.map((_,i)=>`ck:${id}:${i}`), ...c.topics.map(t=>"tp:"+t.id), ...PARTS.filter(p=>p.c===id).map(p=>"pq:"+p.key)]; }
+function pct(keys){ return keys.length ? Math.round(keys.filter(isOn).length / keys.length * 100) : 0; }
+function refreshProgress(){
+  ROADMAP.forEach((r,i) => { const v = pct(r.items.map((_,j)=>`rm:${i}:${j}`)); $("rm"+i).style.width = v + "%"; $("rm"+i+"n").textContent = v + "%"; });
+  const allKeys = [...CH.flatMap(c=>chKeys(c.id)), ...MATH.filter(m=>m.ch!=="OFF").map(m=>"mt:"+m.id), ...ROADMAP.flatMap((r,i)=>r.items.map((_,j)=>`rm:${i}:${j}`))];
+  const all = pct(allKeys); $("rmAll").style.width = all + "%"; $("rmAllN").textContent = all + "%";
+  $("revTitle").textContent = `Final revision · ${all}% of the guide done`;
+  $("chProg").innerHTML = CH.map(c => { const v = pct(chKeys(c.id)); return `<div class="prog" data-tip="${esc(`Chapter ${c.n}: ${v}% of checklist, topics and past parts ticked`)}"><span>Ch ${c.n} ${esc(c.short)}</span><div class="meter"><i style="width:${v}%"></i></div><b>${v}%</b></div>`; }).join("") +
+    `<div class="prog"><span>Math types</span><div class="meter"><i style="width:${pct(MATH.filter(m=>m.ch!=="OFF").map(m=>"mt:"+m.id))}%"></i></div><b>${pct(MATH.filter(m=>m.ch!=="OFF").map(m=>"mt:"+m.id))}%</b></div>`;
+  const weak = CH.map(c => ({c, gap: chStat[c.id].n * (1 - pct(chKeys(c.id))/100)})).sort((a,b)=>b.gap-a.gap).filter(x=>x.gap>0.5).slice(0,4);
+  const mt = MATH.filter(m => m.ch !== "OFF" && !isOn("mt:"+m.id)).sort((a,b)=>TORDER[a.prio]-TORDER[b.prio]||b.parts.length-a.parts.length).slice(0,3);
+  $("weak").innerHTML = weak.map(x => `<li>Chapter ${x.c.n} ${esc(x.c.name)}: ${pct(chKeys(x.c.id))}% done and ${chStat[x.c.id].n} past parts depend on it.</li>`).join("") + mt.map(m => `<li>Practise ${esc(m.name.toLowerCase())} (${m.parts.length} past parts).</li>`).join("") || "<li>Everything is ticked. Solve a full paper under time.</li>";
+}
+
+/* ---------- routing ---------- */
+const VIEWS = ["overview","chapters","math","priority","bank","roadmap","revision"];
+function route(){ const h = location.hash.slice(1); const v = VIEWS.includes(h) ? h : "overview";
+  document.querySelectorAll("section[data-view]").forEach(s => s.classList.toggle("on", s.dataset.view === v));
+  document.querySelectorAll("#nav a").forEach(a => a.setAttribute("aria-current", a.getAttribute("href") === "#" + v ? "page" : "false"));
+  if (v === "overview") drawDep(); }
+addEventListener("hashchange", route);
+
+function renderAll(){ renderCh(); renderPr(); fillTopics(); renderBank(); refreshProgress(); }
+renderAll(); route();
+
+/* ---------- account sync ---------- */
+(async () => { try {
+  const [db, user] = await Promise.all([window.claude?.use?.("db"), window.claude?.use?.("user")]);
+  if (!db || !user) return; const id = await user.id(); if (!id) return;
+  dbDoc = db.doc("data/users/" + id + "/progress");
+  const snap = await dbDoc.get();
+  if (snap.exists) { const d = snap.data(); if (d && d.done && typeof d.done === "object") { S = {...d.done, ...S}; try { localStorage.setItem("dipguide.v1", JSON.stringify(S)); } catch(e) {} renderAll(); } }
+  $("saveNote").textContent = "Your ticks are saved to your Claude account, so they follow you to other devices.";
+} catch(e) { dbDoc = null; } })();
+}
+
+</script>
+</body>
+</html>
